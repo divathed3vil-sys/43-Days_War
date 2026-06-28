@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="43-Day A/L War Plan — Combined Maths, Physics, Chemistry exam command center">
+<title>43-Day War Plan — Command Center</title>
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f18;--sf:#14141f;--sf2:#1a1a28;--sf3:#202030;--sf4:#262638;
+  --bd:#2a2a40;--bd2:#353550;--bd3:#45455a;
+  --ac:#6366f1;--ac2:#8b5cf6;--ac3:#ec4899;--ac4:#14b8a6;--ac5:#f59e0b;
+  --tx:#f0f0f8;--tx2:#c0c0d8;--dm:#6b6b8a;--dm2:#4a4a60;
+  --p1:#ef4444;--p2:#f59e0b;--p3:#10b981;
+  --m:#6366f1;--ph:#06b6d4;--ch:#ec4899;
+  --grad1:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --grad2:linear-gradient(135deg,#ec4899,#f43f5e);
+  --grad3:linear-gradient(135deg,#14b8a6,#06b6d4);
+  --grad4:linear-gradient(135deg,#f59e0b,#f97316);
+  --grad5:linear-gradient(135deg,#6366f1,#06b6d4);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.3);
+  --shadow:0 8px 32px rgba(0,0,0,.4);
+  --shadow-lg:0 16px 48px rgba(0,0,0,.5);
+  --glow:0 0 40px rgba(99,102,241,.15);
+  --glow-ac4:0 0 30px rgba(20,184,166,.2);
+  --r-sm:8px;--r:12px;--r-lg:16px;--r-xl:20px;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  --t-fast:.15s;--t:.25s;--t-slow:.4s;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  min-height:100vh;line-height:1.6;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(99,102,241,.12),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(236,72,153,.06),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 0% 60%,rgba(20,184,166,.04),transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--ac)}
+
+/* ============ HEADER ============ */
+.hdr{
+  background:rgba(15,15,24,.75);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:100;
+}
+.hdr-inner{
+  max-width:1280px;margin:0 auto;
+  padding:14px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:42px;height:42px;
+  background:var(--grad1);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 4px 16px rgba(99,102,241,.4),inset 0 1px 0 rgba(255,255,255,.2);
+  animation:logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 4px 16px rgba(99,102,241,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+  50%{box-shadow:0 4px 24px rgba(99,102,241,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+}
+.logo h1{
+  font-size:1.15rem;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(135deg,#fff,#a5b4fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-sub{font-size:.65rem;color:var(--dm);margin-top:-3px;letter-spacing:.3px}
+
+.hdr-stats{display:flex;gap:10px;flex-wrap:wrap}
+.hdr-stat{
+  text-align:center;padding:8px 14px;
+  background:var(--sf2);
+  border-radius:var(--r);
+  border:1px solid var(--bd);
+  min-width:72px;
+  transition:var(--t) var(--ease);
+}
+.hdr-stat:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.hdr-stat .n{
+  font-size:1.35rem;font-weight:900;line-height:1;
+  background:var(--grad1);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hdr-stat .l{font-size:.58rem;color:var(--dm);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+
+/* Countdown badge */
+.countdown-badge{
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(139,92,246,.1));
+  border:1px solid rgba(99,102,241,.3);
+  border-radius:var(--r);
+  padding:8px 16px;
+  font-size:.75rem;font-weight:600;
+}
+.countdown-badge .cd-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--ac4);
+  animation:cdPulse 1.5s ease-in-out infinite;
+}
+@keyframes cdPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.countdown-badge .cd-time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ac4)}
+
+/* ============ NAV (Desktop) ============ */
+.nav{
+  max-width:1280px;margin:0 auto;
+  padding:10px 20px;
+  display:flex;gap:4px;flex-wrap:wrap;
+  border-bottom:1px solid var(--bd);
+  background:rgba(10,10,15,.5);
+  position:sticky;top:71px;z-index:90;
+  backdrop-filter:blur(12px);
+}
+.nav-btn{
+  padding:10px 18px;border:none;background:none;
+  color:var(--dm);cursor:pointer;
+  font-size:.8rem;font-weight:600;
+  border-radius:var(--r-sm);
+  transition:var(--t) var(--ease);
+  position:relative;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-btn:hover{color:var(--tx);background:var(--sf2)}
+.nav-btn.active{color:var(--ac);background:rgba(99,102,241,.12)}
+.nav-btn.active::after{
+  content:'';position:absolute;bottom:-11px;left:25%;right:25%;
+  height:2px;background:var(--ac);border-radius:2px;
+  box-shadow:0 0 8px var(--ac);
+}
+
+/* ============ NAV (Mobile bottom bar) ============ */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(15,15,24,.95);
+  backdrop-filter:blur(24px) saturate(180%);
+  border-top:1px solid var(--bd);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  justify-content:space-around;
+}
+.bn-item{
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 2px;border:none;background:none;cursor:pointer;
+  color:var(--dm);font-size:.58rem;font-weight:600;
+  border-radius:var(--r-sm);transition:var(--t-fast) var(--ease);
+}
+.bn-item .bn-icon{font-size:1.3rem;line-height:1}
+.bn-item.active{color:var(--ac)}
+.bn-item.active .bn-icon{transform:translateY(-2px) scale(1.1);transition:var(--t) var(--ease-bounce)}
+
+/* ============ MAIN ============ */
+.main{
+  max-width:1280px;margin:0 auto;
+  padding:20px 20px 100px;
+  position:relative;z-index:1;
+}
+.panel{display:none;animation:panelIn var(--t-slow) var(--ease)}
+.panel.active{display:block}
+@keyframes panelIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ============ CARDS ============ */
+.card{
+  background:var(--sf);
+  border:1px solid var(--bd);
+  border-radius:var(--r-lg);
+  padding:20px;
+  transition:var(--t) var(--ease);
+}
+.card:hover{border-color:var(--bd2)}
+
+.card-title{
+  font-size:.75rem;color:var(--dm);
+  text-transform:uppercase;letter-spacing:.6px;
+  margin-bottom:14px;font-weight:700;
+}
+
+/* ============ NEXT STEP HERO ============ */
+.hero{
+  background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.08));
+  border:1px solid rgba(99,102,241,.3);
+  border-radius:var(--r-xl);
+  padding:28px;position:relative;overflow:hidden;
+  margin-bottom:20px;
+}
+.hero::before{
+  content:'';position:absolute;top:-50%;right:-20%;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(99,102,241,.12),transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--ac);color:white;
+  padding:5px 14px;border-radius:20px;
+  font-size:.7rem;font-weight:700;margin-bottom:14px;
+  box-shadow:0 4px 12px rgba(99,102,241,.4);
+}
+.hero h2{font-size:1.35rem;margin-bottom:10px;letter-spacing:-.01em}
+.hero .action{font-size:1.1rem;font-weight:700;color:var(--ac4);margin-bottom:10px}
+.hero .detail{font-size:.88rem;color:var(--tx2);line-height:1.7}
+.hero .cta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  padding:11px 22px;border-radius:var(--r);border:none;
+  font-weight:700;font-size:.82rem;cursor:pointer;
+  transition:var(--t) var(--ease);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--grad1);color:white;box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(99,102,241,.4)}
+.btn-secondary{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}
+.btn-secondary:hover{border-color:var(--bd2);background:var(--sf3)}
+.btn:active{transform:scale(.97)}
+
+/* ============ GRID ============ */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:768px){.dash-grid{grid-template-columns:1fr}}
+
+/* ============ QUICK STATS ============ */
+.qstat-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.qstat-row:last-child{border:none}
+.qstat-label{font-size:.82rem;display:flex;align-items:center;gap:8px}
+.qstat-val{font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ============ STREAK CALENDAR ============ */
+.streak-cal{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:14px}
+.streak-day{
+  aspect-ratio:1;border-radius:4px;
+  background:var(--sf2);border:1px solid var(--bd);
+  position:relative;cursor:pointer;
+  transition:var(--t-fast) var(--ease);
+}
+.streak-day:hover{transform:scale(1.3);z-index:5}
+.streak-day.done{background:var(--grad3);border-color:transparent;box-shadow:0 0 8px rgba(20,184,166,.4)}
+.streak-day.today{border:2px solid var(--ac);box-shadow:0 0 10px rgba(99,102,241,.6)}
+.streak-day.future{opacity:.3}
+.streak-day.missed{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.2)}
+.streak-day .tip{
+  position:absolute;bottom:130%;left:50%;transform:translateX(-50%);
+  background:var(--sf4);padding:5px 10px;border-radius:6px;
+  font-size:.65rem;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:var(--t-fast);
+  border:1px solid var(--bd);z-index:10;
+}
+.streak-day:hover .tip{opacity:1}
+
+/* ============ PROGRESS RINGS ============ */
+.rings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.ring-card{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-lg);padding:18px;text-align:center;
+  transition:var(--t) var(--ease);position:relative;overflow:hidden;
+}
+.ring-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.ring-card.p1::before{background:var(--grad2)}
+.ring-card.p2::before{background:var(--grad4)}
+.ring-card.p3::before{background:var(--grad3)}
+.ring-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.ring-svg{width:90px;height:90px;margin:0 auto 8px;display:block}
+.ring-bg{fill:none;stroke:var(--sf3);stroke-width:8}
+.ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.ring-card.p1 .ring-fg{stroke:var(--p1)}
+.ring-card.p2 .ring-fg{stroke:var(--p2)}
+.ring-card.p3 .ring-fg{stroke:var(--p3)}
+.ring-center{
+  position:absolute;top:38px;left:0;right:0;
+  font-size:1.1rem;font-weight:900;
+}
+.ring-label{font-size:.75rem;color:var(--dm);margin-top:4px}
+.ring-name{font-size:.85rem;font-weight:700;margin-bottom:8px}
+.ring-days{font-size:.65rem;color:var(--dm);margin-top:4px}
+
+/* ============ PROGRESS BARS ============ */
+.prog-item{margin-bottom:14px}
+.prog-item:last-child{margin-bottom:0}
+.prog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-name{font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.prog-pct{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
+.prog-bar{height:8px;background:var(--sf2);border-radius:100px;overflow:hidden;position:relative}
+.prog-fill{
+  height:100%;border-radius:100px;
+  transition:width .8s var(--ease);
+  position:relative;overflow:hidden;
+}
+.prog-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  animation:shimmer 2.5s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.fill-m{background:var(--grad1)}
+.fill-p{background:var(--grad3)}
+.fill-c{background:var(--grad2)}
+.fill-o{background:var(--grad4)}
+
+/* ============ PHASE CARDS ============ */
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.phase{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-lg);padding:20px;
+  cursor:pointer;transition:var(--t) var(--ease);
+  position:relative;overflow:hidden;
+}
+.phase:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--bd2)}
+.phase::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.phase.p1::before{background:var(--grad2)}
+.phase.p2::before{background:var(--grad4)}
+.phase.p3::before{background:var(--grad3)}
+.phase .icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:14px;
+}
+.phase.p1 .icon{background:rgba(239,68,68,.15)}
+.phase.p2 .icon{background:rgba(245,158,11,.15)}
+.phase.p3 .icon{background:rgba(16,185,129,.15)}
+.phase h3{font-size:.98rem;margin-bottom:6px}
+.phase p{font-size:.78rem;color:var(--dm);margin-bottom:12px;line-height:1.5}
+.phase .days{font-size:.7rem;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block}
+.phase.p1 .days{background:rgba(239,68,68,.15);color:var(--p1)}
+.phase.p2 .days{background:rgba(245,158,11,.15);color:var(--p2)}
+.phase.p3 .days{background:rgba(16,185,129,.15);color:var(--p3)}
+
+/* ============ RITUAL ============ */
+.ritual-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:.82rem;cursor:pointer;
+}
+.ritual-item:last-child{border:none}
+.ritual-item input[type=checkbox]{
+  width:20px;height:20px;accent-color:var(--ac);cursor:pointer;flex-shrink:0;
+}
+
+/* ============ FELL OFF ============ */
+.fell-off{
+  background:rgba(239,68,68,.08);
+  border:1px solid rgba(239,68,68,.3);
+  border-radius:var(--r-lg);
+  padding:22px;margin-bottom:20px;display:none;
+}
+.fell-off.show{display:block;animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fell-off h3{color:var(--p1);margin-bottom:10px;font-size:.95rem}
+.fell-off p{font-size:.82rem;color:var(--tx2);margin-bottom:12px}
+.fell-off select{
+  background:var(--sf2);border:1px solid var(--bd);
+  border-radius:var(--r-sm);padding:9px 14px;
+  color:var(--tx);font-size:.82rem;margin-bottom:12px;margin-right:8px;
+}
+
+/* ============ ANCHOR QUOTE ============ */
+.anchor{
+  background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(236,72,153,.08));
+  border:1px solid rgba(99,102,241,.2);
+  border-radius:var(--r-lg);padding:26px;text-align:center;margin-top:24px;
+}
+.anchor p{color:var(--tx2);font-style:italic;font-size:.88rem;line-height:1.8}
+.anchor strong{color:var(--tx)}
+
+/* ============ DAY PLAN ============ */
+.day-section{margin-bottom:28px}
+.day-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 18px;border-radius:var(--r);
+  margin-bottom:14px;font-weight:700;font-size:.85rem;
+}
+.day-hdr.d1{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2)}
+.day-hdr.d2{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2)}
+.day-hdr.d3{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)}
+
+/* Day search */
+.day-search{
+  display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;
+}
+.day-search input{
+  flex:1;min-width:200px;
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r);padding:11px 16px;
+  color:var(--tx);font-size:.85rem;font-family:inherit;
+  transition:var(--t) var(--ease);
+}
+.day-search input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.day-search button{
+  padding:11px 18px;border-radius:var(--r);
+  border:1px solid var(--bd);background:var(--sf);
+  color:var(--tx2);font-size:.8rem;font-weight:600;cursor:pointer;
+  transition:var(--t) var(--ease);
+}
+.day-search button:hover{border-color:var(--ac);color:var(--ac)}
+
+/* Day card */
+.day-card{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r);margin-bottom:10px;overflow:hidden;
+  transition:var(--t) var(--ease);
+}
+.day-card:hover{border-color:var(--bd2)}
+.day-card.done{opacity:.55;border-color:rgba(16,185,129,.3)}
+.day-card.done .dc-num{background:rgba(16,185,129,.2)!important;color:var(--ac4)!important}
+.day-card.today{border-color:var(--ac);box-shadow:var(--glow)}
+.day-card.today .dc-hdr{background:rgba(99,102,241,.05)}
+.day-card.hidden{display:none}
+
+.dc-hdr{
+  padding:14px 18px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:var(--t-fast) var(--ease);
+  user-select:none;
+}
+.dc-hdr:hover{background:var(--sf2)}
+.dc-num{
+  width:40px;height:40px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.9rem;flex-shrink:0;
+  transition:var(--t) var(--ease);
+}
+.dc-num.d1{background:rgba(239,68,68,.15);color:var(--p1)}
+.dc-num.d2{background:rgba(245,158,11,.15);color:var(--p2)}
+.dc-num.d3{background:rgba(16,185,129,.15);color:var(--p3)}
+.dc-info{flex:1;min-width:0}
+.dc-info h4{font-size:.9rem;margin-bottom:3px}
+.dc-info p{font-size:.72rem;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-acts{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.mark-btn{
+  padding:7px 16px;border-radius:20px;
+  border:1px solid var(--ac4);background:none;
+  color:var(--ac4);font-size:.7rem;font-weight:700;
+  cursor:pointer;transition:var(--t) var(--ease);white-space:nowrap;
+}
+.mark-btn:hover{background:var(--ac4);color:#000}
+.mark-btn.done{background:var(--ac4);color:#000;border-color:var(--ac4)}
+.arr{color:var(--dm);transition:var(--t) var(--ease);font-size:.7rem}
+.day-card.open .arr{transform:rotate(180deg)}
+
+/* Day body */
+.dc-body{
+  max-height:0;overflow:hidden;
+  transition:max-height var(--t-slow) var(--ease);
+}
+.day-card.open .dc-body{max-height:4000px}
+.dc-body-inner{padding:4px 18px 18px;border-top:1px solid var(--bd);padding-top:16px}
+
+/* MVD */
+.mvd{
+  background:rgba(20,184,166,.08);
+  border:1px dashed var(--ac4);
+  border-radius:var(--r);padding:14px;margin-bottom:12px;
+}
+.mvd h5{
+  color:var(--ac4);font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.6px;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+
+/* Task block */
+.tblock{
+  background:var(--sf2);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:10px;
+}
+.tblock h5{
+  font-size:.7rem;color:var(--dm);
+  text-transform:uppercase;letter-spacing:.6px;
+  margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+.titem{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03);
+  font-size:.8rem;
+}
+.titem:last-child{border:none}
+.tchk{
+  width:20px;height:20px;border-radius:6px;
+  border:2px solid var(--bd2);cursor:pointer;
+  flex-shrink:0;appearance:none;-webkit-appearance:none;
+  transition:var(--t-fast) var(--ease);margin-top:2px;
+  position:relative;
+}
+.tchk:hover{border-color:var(--ac)}
+.tchk:checked{
+  background:var(--ac);border-color:var(--ac);
+  animation:checkPop .3s var(--ease-bounce);
+}
+.tchk:checked::after{
+  content:'';position:absolute;
+  top:2px;left:6px;width:5px;height:9px;
+  border:solid white;border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+@keyframes checkPop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+.titem label{flex:1;cursor:pointer;line-height:1.5}
+.titem.checked label{text-decoration:line-through;color:var(--dm)}
+.tag{font-size:.6rem;padding:2px 7px;border-radius:6px;font-weight:700;flex-shrink:0}
+.tm{background:rgba(99,102,241,.2);color:#a5b4fc}
+.tp{background:rgba(6,182,212,.2);color:#67e8f9}
+.tc{background:rgba(236,72,153,.2);color:#f9a8d4}
+
+/* Custom tasks */
+.custom-tasks{margin-top:12px}
+.ct-add{
+  display:flex;gap:8px;margin-top:8px;
+}
+.ct-add input{
+  flex:1;background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-sm);padding:9px 12px;
+  color:var(--tx);font-size:.8rem;font-family:inherit;
+}
+.ct-add input:focus{outline:none;border-color:var(--ac)}
+.ct-add button{
+  padding:9px 14px;border-radius:var(--r-sm);
+  border:none;background:var(--ac);color:white;
+  font-size:.75rem;font-weight:700;cursor:pointer;
+  transition:var(--t-fast) var(--ease);
+}
+.ct-add button:hover{background:var(--ac2)}
+.ct-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;font-size:.8rem;
+}
+.ct-item .ct-del{
+  margin-left:auto;background:none;border:none;
+  color:var(--dm);cursor:pointer;font-size:1rem;
+  padding:0 4px;transition:var(--t-fast);
+}
+.ct-item .ct-del:hover{color:var(--p1)}
+.ct-badge{
+  font-size:.55rem;padding:2px 6px;border-radius:4px;
+  background:rgba(245,158,11,.2);color:var(--ac5);
+  font-weight:700;flex-shrink:0;
+}
+
+/* ============ TODAY SCHEDULE ============ */
+.timeline{position:relative;padding-left:0}
+.tl-time{
+  display:grid;grid-template-columns:90px 1fr;
+  gap:16px;padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  position:relative;transition:var(--t) var(--ease);
+}
+.tl-time:last-child{border:none}
+.tl-time-now{
+  background:rgba(99,102,241,.08);
+  border-radius:var(--r);padding:14px;
+  border:1px solid rgba(99,102,241,.2);
+}
+.tl-time-done{
+  opacity:.65;
+}
+.tl-time-done .tl-block{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)}
+.tl-time-done .tl-label{text-decoration:line-through;color:var(--dm)}
+.tl-clock{
+  font-size:.85rem;font-weight:800;color:var(--dm);
+  font-variant-numeric:tabular-nums;
+  text-align:right;padding-top:2px;
+}
+.tl-time-now .tl-clock{color:var(--ac)}
+.tl-block{padding:12px 16px;border-radius:var(--r);border:1px solid var(--bd)}
+.tl-time-now .tl-block{background:var(--sf2);border-color:var(--ac)}
+.tl-block h4{font-size:.88rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.tl-block p{font-size:.78rem;color:var(--dm)}
+.tl-chk{
+  width:20px;height:20px;border-radius:6px;
+  border:2px solid var(--bd2);cursor:pointer;
+  flex-shrink:0;appearance:none;-webkit-appearance:none;
+  transition:var(--t-fast) var(--ease);position:relative;
+}
+.tl-chk:hover{border-color:var(--ac)}
+.tl-chk:checked{
+  background:var(--ac4);border-color:var(--ac4);
+  animation:checkPop .3s var(--ease-bounce);
+}
+.tl-chk:checked::after{
+  content:'';position:absolute;
+  top:2px;left:6px;width:5px;height:9px;
+  border:solid white;border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.tl-label{cursor:pointer;flex:1}
+.tl-status{
+  font-size:.6rem;padding:3px 8px;border-radius:6px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  margin-left:auto;
+}
+.tl-status.now{background:var(--ac);color:white;animation:cdPulse 1.5s infinite}
+.tl-status.done{background:rgba(16,185,129,.2);color:var(--ac4)}
+.tl-status.next{background:rgba(99,102,241,.15);color:var(--ac)}
+.tl-status.future{background:var(--sf3);color:var(--dm)}
+
+/* ============ TIMER ============ */
+.timer-card{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-xl);padding:32px 20px;
+  text-align:center;margin-bottom:20px;
+}
+.timer-display{
+  font-size:4rem;font-weight:900;
+  background:var(--grad1);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin:20px 0;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+.timer-display.running{animation:timerGlow 2s ease-in-out infinite}
+@keyframes timerGlow{
+  0%,100%{filter:drop-shadow(0 0 0 transparent)}
+  50%{filter:drop-shadow(0 0 20px rgba(99,102,241,.3))}
+}
+.timer-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.timer-controls button{
+  padding:12px 24px;border-radius:var(--r);
+  border:none;font-weight:700;font-size:.85rem;cursor:pointer;
+  transition:var(--t) var(--ease);
+}
+.timer-controls .start{background:var(--grad1);color:white;box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.timer-controls .pause{background:var(--grad4);color:white}
+.timer-controls .reset{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}
+.timer-controls button:hover{transform:translateY(-2px)}
+.timer-controls button:active{transform:scale(.97)}
+.timer-presets{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.timer-presets button{
+  padding:7px 14px;border-radius:var(--r-sm);
+  border:1px solid var(--bd);background:none;
+  color:var(--dm);font-size:.72rem;cursor:pointer;
+  transition:var(--t-fast) var(--ease);
+}
+.timer-presets button:hover{border-color:var(--ac);color:var(--ac)}
+.timer-presets button.active{background:var(--ac);color:white;border-color:var(--ac)}
+.timer-stats{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.timer-stat{
+  background:var(--sf2);padding:12px 20px;border-radius:var(--r);text-align:center;
+  min-width:90px;
+}
+.timer-stat .n{font-size:1.6rem;font-weight:900;color:var(--ac)}
+.timer-stat .l{font-size:.68rem;color:var(--dm);margin-top:2px}
+
+/* Celebration */
+.celebration{
+  position:fixed;inset:0;z-index:9999;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(10,10,15,.85);backdrop-filter:blur(8px);
+}
+.celebration.show{display:flex;animation:fadeIn .3s ease}
+.celebration-content{
+  text-align:center;animation:celebBounce .5s var(--ease-bounce);
+}
+.celebration-content h2{
+  font-size:2.5rem;font-weight:900;
+  background:var(--grad3);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;
+}
+.celebration-content p{font-size:1rem;color:var(--tx2);margin-bottom:20px}
+@keyframes celebBounce{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.confetti{position:absolute;width:10px;height:10px;animation:confettiFall 3s linear infinite}
+@keyframes confettiFall{0%{transform:translateY(-100vh) rotate(0)}100%{transform:translateY(100vh) rotate(720deg)}}
+
+/* ============ ERROR LOG ============ */
+.err-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.err-form input,.err-form textarea,.err-form select{
+  background:var(--sf2);border:1px solid var(--bd);
+  border-radius:var(--r);padding:10px 14px;
+  color:var(--tx);font-family:inherit;font-size:.82rem;
+  transition:var(--t) var(--ease);
+}
+.err-form input:focus,.err-form textarea:focus,.err-form select:focus{
+  border-color:var(--ac);outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.15);
+}
+.err-form textarea{grid-column:1/-1;height:70px;resize:vertical}
+.err-form button{
+  grid-column:1/-1;background:var(--grad1);
+  border:none;border-radius:var(--r);padding:12px;
+  color:white;font-weight:700;cursor:pointer;font-size:.82rem;
+  transition:var(--t) var(--ease);
+}
+.err-form button:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.err-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.err-filter{
+  padding:6px 14px;border-radius:20px;
+  border:1px solid var(--bd);background:none;
+  color:var(--dm);font-size:.72rem;cursor:pointer;
+  transition:var(--t-fast) var(--ease);
+}
+.err-filter:hover{border-color:var(--bd2);color:var(--tx)}
+.err-filter.active{background:var(--ac);color:white;border-color:var(--ac)}
+.err-list{max-height:600px;overflow-y:auto}
+.err-entry{
+  background:var(--sf2);border-radius:var(--r);
+  padding:14px;margin-bottom:8px;font-size:.82rem;
+  border-left:3px solid var(--ac3);
+  transition:var(--t-fast) var(--ease);
+}
+.err-entry:hover{background:var(--sf3)}
+.err-entry .es{font-weight:700;color:var(--ac3);font-size:.65rem;text-transform:uppercase;margin-bottom:4px}
+.err-entry .ec{font-weight:600;margin-bottom:4px}
+.err-entry .ef{color:var(--dm);font-size:.76rem}
+.err-entry .efx{color:var(--ac4);font-size:.76rem;margin-top:4px}
+.err-entry .actions{display:flex;gap:6px;margin-top:10px}
+.err-entry .actions button{
+  padding:5px 12px;border-radius:6px;border:none;
+  font-size:.66rem;cursor:pointer;transition:var(--t-fast) var(--ease);
+}
+.err-entry .del{background:rgba(239,68,68,.15);color:var(--p1)}
+.err-entry .reattempt{background:rgba(99,102,241,.15);color:var(--ac)}
+.err-entry .reattempt.active{background:var(--ac4);color:#000}
+
+/* ============ RUMAIZ ============ */
+.rum-stats{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-lg);padding:24px;
+  text-align:center;margin-bottom:16px;
+}
+.rum-stats .big{
+  font-size:2.8rem;font-weight:900;
+  background:var(--grad1);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.rum-stats .lab{font-size:.78rem;color:var(--dm);margin-top:4px}
+.rum-stats .time{font-size:.82rem;color:var(--tx2);margin-top:8px}
+.rum-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid rgba(255,255,255,.03);
+  font-size:.82rem;cursor:pointer;
+}
+.rum-item:last-child{border:none}
+.rum-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);cursor:pointer}
+.rum-item .done-text{text-decoration:line-through;color:var(--dm)}
+
+/* ============ SCORES ============ */
+.score-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.score-form input,.score-form select{
+  background:var(--sf2);border:1px solid var(--bd);
+  border-radius:var(--r);padding:10px 14px;
+  color:var(--tx);font-family:inherit;font-size:.82rem;
+}
+.score-form input:focus,.score-form select:focus{border-color:var(--ac);outline:none}
+.score-form button{
+  grid-column:1/-1;background:var(--grad1);
+  border:none;border-radius:var(--r);padding:12px;
+  color:white;font-weight:700;cursor:pointer;font-size:.82rem;
+}
+.score-table{width:100%;border-collapse:collapse;font-size:.78rem;background:var(--sf);border-radius:var(--r);overflow:hidden;margin-top:14px}
+.score-table th{
+  text-align:left;padding:11px 14px;background:var(--sf2);
+  color:var(--dm);font-size:.65rem;text-transform:uppercase;letter-spacing:.6px;
+}
+.score-table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.03)}
+.score-table tr:hover{background:var(--sf2)}
+.score-chart{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-lg);padding:20px;margin-top:16px}
+.score-chart canvas{width:100%;height:240px}
+
+/* ============ WEEKLY TEMPLATE ============ */
+.wk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.wk-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.wk-card h4{font-size:.75rem;color:var(--ac);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px}
+.wk-blk{background:var(--sf2);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:6px;font-size:.72rem}
+.wk-blk .wt{color:var(--dm);font-size:.6rem;margin-bottom:2px}
+.wk-blk .ws{font-weight:600}
+.wk-blk.fx{border-left:3px solid var(--ac3)}
+.wk-blk.fr{border-left:3px solid var(--ac)}
+
+/* ============ TOOLS ============ */
+.tools{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.tools button{
+  padding:10px 18px;border-radius:var(--r);
+  border:1px solid var(--bd);background:var(--sf);
+  color:var(--tx2);font-size:.78rem;cursor:pointer;
+  transition:var(--t) var(--ease);
+  display:flex;align-items:center;gap:6px;
+}
+.tools button:hover{border-color:var(--ac);color:var(--ac)}
+.tools button.pulse{animation:backupPulse 1.5s infinite;border-color:var(--ac5)}
+@keyframes backupPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}
+  50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}
+}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:90px;right:20px;
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r);padding:14px 20px;
+  box-shadow:var(--shadow-lg);z-index:1000;
+  transform:translateY(120px);opacity:0;
+  transition:var(--t-slow) var(--ease-bounce);
+  max-width:320px;font-size:.82rem;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--ac4)}
+.toast.error{border-color:var(--p1)}
+.toast.info{border-color:var(--ac)}
+
+/* ============ SCROLL TO TODAY ============ */
+.scroll-today{
+  position:fixed;bottom:100px;right:20px;
+  width:48px;height:48px;border-radius:50%;
+  background:var(--grad1);color:white;border:none;
+  font-size:1.3rem;cursor:pointer;z-index:150;
+  box-shadow:var(--shadow);display:none;
+  align-items:center;justify-content:center;
+  transition:var(--t) var(--ease);
+}
+.scroll-today:hover{transform:scale(1.1)}
+.scroll-today.show{display:flex}
+
+/* ============ LAST SAVED ============ */
+.last-saved{
+  font-size:.72rem;color:var(--dm);
+  display:flex;align-items:center;gap:6px;
+}
+.last-saved .ls-dot{width:6px;height:6px;border-radius:50%;background:var(--ac4)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:768px){
+  .nav{display:none}
+  .bottom-nav{display:flex}
+  .main{padding:16px 14px 100px}
+  .hdr-inner{padding:12px 14px}
+  .logo h1{font-size:1rem}
+  .hdr-stat{min-width:58px;padding:6px 10px}
+  .hdr-stat .n{font-size:1.1rem}
+  .hdr-stat .l{font-size:.52rem}
+  .countdown-badge{font-size:.68rem;padding:6px 12px}
+  .timer-display{font-size:3rem}
+  .rings-grid{grid-template-columns:1fr}
+  .err-form{grid-template-columns:1fr}
+  .score-form{grid-template-columns:1fr}
+  .tl-time{grid-template-columns:70px 1fr;gap:10px}
+  .hero h2{font-size:1.1rem}
+  .hero .action{font-size:.95rem}
+  .streak-cal{grid-template-columns:repeat(10,1fr)}
+  .toast{bottom:100px;right:14px;left:14px;max-width:none}
+  .scroll-today{bottom:90px;right:14px}
+}
+
+@media(min-width:769px){
+  .bottom-nav{display:none}
+}
+
+/* ============ PRINT ============ */
+@media print{
+  body{background:white;color:black}
+  body::before,.nav,.bottom-nav,.hdr,.scroll-today,.toast{display:none!important}
+  .main{padding:0;max-width:100%}
+  .panel{display:none}
+  .panel#print-view{display:block!important}
+  .day-card{break-inside:avoid;border:1px solid #ccc;margin-bottom:8px}
+  .dc-body{max-height:none!important}
+  .titem{font-size:11pt}
+  .mvd{border:1px dashed #999}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <h1>43-Day War Plan</h1>
+        <div class="logo-sub">Combined Maths · Physics · Chemistry</div>
+      </div>
+    </div>
+    <div class="hdr-stats">
+      <div class="hdr-stat"><div class="n" id="t-days">43</div><div class="l">Days Left</div></div>
+      <div class="hdr-stat"><div class="n" id="t-phase">1</div><div class="l">Phase</div></div>
+      <div class="hdr-stat"><div class="n" id="t-done">0</div><div class="l">Done</div></div>
+      <div class="hdr-stat"><div class="n" id="t-streak">0</div><div class="l">Streak</div></div>
+    </div>
+    <div class="countdown-badge">
+      <span class="cd-dot"></span>
+      <span>Exam in</span>
+      <span class="cd-time" id="cd-time">--d --:--:--</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAV (Desktop) ============ -->
+<div class="nav">
+  <button class="nav-btn active" data-tab="dash">📋 Dashboard</button>
+  <button class="nav-btn" data-tab="plan">📅 Day Plan</button>
+  <button class="nav-btn" data-tab="today">🗓️ Today</button>
+  <button class="nav-btn" data-tab="timer">⏱️ Timer</button>
+  <button class="nav-btn" data-tab="errors">📖 Errors</button>
+  <button class="nav-btn" data-tab="rumaiz">🎬 Rumaiz</button>
+  <button class="nav-btn" data-tab="scores">📊 Scores</button>
+  <button class="nav-btn" data-tab="week">🗓️ Template</button>
+  <button class="nav-btn" data-tab="tools">🛠️ Tools</button>
+</div>
+
+<!-- ============ MAIN ============ -->
+<div class="main">
+
+<!-- ============ DASHBOARD PANEL ============ -->
+<div class="panel active" id="panel-dash">
+  <div class="dash-grid">
+    <div class="hero" style="grid-column:1/-1">
+      <div class="hero-badge">🎯 YOUR ONE NEXT STEP</div>
+      <h2 id="ns-title">Loading...</h2>
+      <div class="action" id="ns-action"></div>
+      <div class="detail" id="ns-detail"></div>
+      <div class="cta">
+        <button class="btn btn-primary" data-tab-goto="plan">Open Day Plan →</button>
+        <button class="btn btn-secondary" id="quick-focus">Start 25min Focus</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Progress Overview</div>
+      <div class="qstat-row"><span class="qstat-label">📐 Maths</span><span class="qstat-val" id="qs-m">0%</span></div>
+      <div class="qstat-row"><span class="qstat-label">⚛️ Physics</span><span class="qstat-val" id="qs-p">0%</span></div>
+      <div class="qstat-row"><span class="qstat-label">🧪 Chemistry</span><span class="qstat-val" id="qs-c">0%</span></div>
+      <div class="qstat-row"><span class="qstat-label">🏆 Overall</span><span class="qstat-val" id="qs-o">0%</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔥 Streak Calendar (45 Days)</div>
+      <div class="streak-cal" id="streak-cal"></div>
+    </div>
+  </div>
+
+  <div class="fell-off" id="fell-off">
+    <h3>🚨 You Fell Off. That's Data, Not Failure.</h3>
+    <p>How long were you gone?</p>
+    <select id="fell-time"><option value="1">1-2 hours</option><option value="3">3-5 hours</option><option value="6">A full day</option><option value="12">Multiple days</option></select>
+    <p>The time is gone. You cannot get it back. But you CAN do the next thing. Click below to reset and get your One Next Step.</p>
+    <button class="btn btn-primary" id="reset-day-btn">🔄 Reset & Get Next Step</button>
+  </div>
+
+  <div class="rings-grid">
+    <div class="ring-card p1">
+      <div class="ring-name">Phase 1</div>
+      <div style="position:relative">
+        <svg class="ring-svg" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="42"/>
+          <circle class="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9" id="ring-1" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="ring-center" id="ring-1-pct">0%</div>
+      </div>
+      <div class="ring-label">Diagnose + Mine</div>
+      <div class="ring-days">Days 43→24</div>
+    </div>
+    <div class="ring-card p2">
+      <div class="ring-name">Phase 2</div>
+      <div style="position:relative">
+        <svg class="ring-svg" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="42"/>
+          <circle class="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9" id="ring-2" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="ring-center" id="ring-2-pct">0%</div>
+      </div>
+      <div class="ring-label">Destroy + Automate</div>
+      <div class="ring-days">Days 23→9</div>
+    </div>
+    <div class="ring-card p3">
+      <div class="ring-name">Phase 3</div>
+      <div style="position:relative">
+        <svg class="ring-svg" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="42"/>
+          <circle class="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9" id="ring-3" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="ring-center" id="ring-3-pct">0%</div>
+      </div>
+      <div class="ring-label">Simulate + Align</div>
+      <div class="ring-days">Days 8→1</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">☀️ Morning Startup Ritual (5 minutes)</div>
+    <div class="ritual-item"><input type="checkbox" class="tchk" id="rit-1"><label for="rit-1">Alarm rings → feet on floor IMMEDIATELY. No phone.</label></div>
+    <div class="ritual-item"><input type="checkbox" class="tchk" id="rit-2"><label for="rit-2">Splash cold water on face. Drink 1 glass of water.</label></div>
+    <div class="ritual-item"><input type="checkbox" class="tchk" id="rit-3"><label for="rit-3">Open this tracker. Read your One Next Step.</label></div>
+    <div class="ritual-item"><input type="checkbox" class="tchk" id="rit-4"><label for="rit-4">Sit at desk. Start. No negotiation with yourself.</label></div>
+  </div>
+
+  <div class="phases">
+    <div class="phase p1" data-tab-goto="plan">
+      <div class="icon">🔍</div>
+      <h3>Phase 1: Diagnose + Mine</h3>
+      <p>3-day diagnostic. Then topical mining. Maths gets 40% of your time.</p>
+      <span class="days">Days 43→24 (20 days)</span>
+    </div>
+    <div class="phase p2" data-tab-goto="plan">
+      <div class="icon">⚡</div>
+      <h3>Phase 2: Destroy + Automate</h3>
+      <p>Kill your error log. MCQ speed drills. Lock 4 chem essays. Second pass.</p>
+      <span class="days">Days 23→9 (15 days)</span>
+    </div>
+    <div class="phase p3" data-tab-goto="plan">
+      <div class="icon">🎯</div>
+      <h3>Phase 3: Simulate + Align</h3>
+      <p>Full 3-hour mocks. Marking scheme autopsy. Final patching.</p>
+      <span class="days">Days 8→1 (8 days)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Detailed Progress (Based on Logged Scores)</div>
+    <div class="prog-item">
+      <div class="prog-head"><span class="prog-name">📐 Combined Maths</span><span class="prog-pct" id="mp">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill fill-m" id="mb" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-head"><span class="prog-name">⚛️ Physics</span><span class="prog-pct" id="pp">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill fill-p" id="pb" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-head"><span class="prog-name">🧪 Chemistry</span><span class="prog-pct" id="cp">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill fill-c" id="cb" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-head"><span class="prog-name">🏆 Overall Sprint</span><span class="prog-pct" id="op">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill fill-o" id="ob" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="anchor">
+    <p>"You're not just fighting for a grade. You're fighting for their peace of mind. When it feels impossible — remember the Esoft presentation. 10PM to 5AM. 55 slides. A 2011 laptop. <strong>You have already proven what you are capable of.</strong>"</p>
+  </div>
+</div>
+<!-- ============ END DASHBOARD ============ -->
+
+<!-- ============ DAY PLAN PANEL ============ -->
+<div class="panel" id="panel-plan">
+  <div class="hero" style="margin-bottom:20px">
+    <div class="hero-badge">📋 HOW THIS WORKS</div>
+    <h2>Each day has a Minimum Viable Day (MVD)</h2>
+    <div class="detail">3 tasks that keep your streak alive even on bad days. Complete the MVD = day counts. Everything else is bonus. <strong style="color:var(--ac4)">No all-or-nothing thinking.</strong> You can also add your own custom tasks to any day — unchecked ones roll over to today automatically.</div>
+  </div>
+
+  <div class="day-search">
+    <input type="text" id="day-search-input" placeholder="🔍 Search day number or keyword (e.g. '42' or 'calculus')...">
+    <button id="scroll-today-btn">📍 Scroll to Today</button>
+    <button id="expand-all-btn">Expand All</button>
+    <button id="collapse-all-btn">Collapse All</button>
+  </div>
+
+  <div id="day-plan-container"></div>
+
+  <div class="anchor">
+    <p>"Every question you attempt. Every error you log. Every night you close the laptop at 11:30 instead of YouTube. That is not studying. That is <strong>love in action.</strong>"</p>
+  </div>
+</div>
+<!-- ============ END DAY PLAN ============ -->
+
+<!-- ============ TODAY SCHEDULE PANEL ============ -->
+<div class="panel" id="panel-today">
+  <div class="hero" style="margin-bottom:20px">
+    <div class="hero-badge">🗓️ TODAY</div>
+    <h2 id="today-day-title">Loading today...</h2>
+    <div class="action" id="today-date-display"></div>
+    <div class="detail" id="today-focus-text"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏰ Daily Schedule — check off each block as you finish</div>
+    <div class="timeline" id="timeline-container"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">✅ Today's MVD (Minimum Viable Day)</div>
+    <div id="today-mvd-container"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">📝 Custom Tasks for Today</div>
+    <div id="today-custom-container"></div>
+    <div class="ct-add">
+      <input type="text" id="today-ct-input" placeholder="Add a custom task for today...">
+      <button id="today-ct-add">+ Add</button>
+    </div>
+  </div>
+</div>
+<!-- ============ END TODAY ============ -->
+
+<!-- ============ TIMER PANEL ============ -->
+<div class="panel" id="panel-timer">
+  <div class="timer-card">
+    <h3 style="margin-bottom:8px;font-size:1rem">⏱️ Focus Timer</h3>
+    <p style="font-size:.82rem;color:var(--dm);margin-bottom:16px">Pomodoro technique: 25min focus, 5min break. After 4 cycles, take a 15-30min break.</p>
+    <div class="timer-display" id="timer-display">25:00</div>
+    <div class="timer-controls">
+      <button class="start" id="timer-start">▶ Start</button>
+      <button class="pause" id="timer-pause" style="display:none">⏸ Pause</button>
+      <button class="reset" id="timer-reset">↺ Reset</button>
+    </div>
+    <div class="timer-presets">
+      <button data-preset="25" class="active">25 min</button>
+      <button data-preset="50">50 min</button>
+      <button data-preset="90">90 min</button>
+      <button data-preset="5">5 min break</button>
+      <button data-preset="15">15 min break</button>
+    </div>
+    <div class="timer-stats">
+      <div class="timer-stat">
+        <div class="n" id="focus-count">0</div>
+        <div class="l">Sessions Today</div>
+      </div>
+      <div class="timer-stat">
+        <div class="n" id="focus-time">0m</div>
+        <div class="l">Total Focus Time</div>
+      </div>
+      <div class="timer-stat">
+        <div class="n" id="focus-total-sessions">0</div>
+        <div class="l">All-Time Sessions</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============ END TIMER ============ -->
+
+<!-- ============ ERROR LOG PANEL ============ -->
+<div class="panel" id="panel-errors">
+  <div class="card">
+    <h3 style="margin-bottom:6px;font-size:1rem">📖 Error Log — Your Hit List</h3>
+    <p style="font-size:.82rem;color:var(--dm);margin-bottom:16px">Every mistake = data. Log it. Hunt it. Destroy it. Add as many as you need — they save automatically.</p>
+    <div class="err-form">
+      <select id="er-sub"><option value="Maths">📐 Maths</option><option value="Physics">⚛️ Physics</option><option value="Chemistry">🧪 Chemistry</option></select>
+      <input type="text" id="er-con" placeholder="Concept/Topic (e.g. 'Partial fractions integration')">
+      <textarea id="er-q" placeholder="What was the question asking?"></textarea>
+      <input type="text" id="er-step" placeholder="At what exact step did you fail?">
+      <input type="text" id="er-fix" placeholder="The fix / what to remember">
+      <button id="er-add">+ Add to Error Log</button>
+    </div>
+    <div class="err-filters">
+      <button class="err-filter active" data-filter="all">All</button>
+      <button class="err-filter" data-filter="Maths">📐 Maths</button>
+      <button class="err-filter" data-filter="Physics">⚛️ Physics</button>
+      <button class="err-filter" data-filter="Chemistry">🧪 Chemistry</button>
+      <button class="err-filter" data-filter="reattempt">🔄 Needs Re-attempt</button>
+    </div>
+    <div class="err-list" id="err-list"></div>
+  </div>
+</div>
+<!-- ============ END ERRORS ============ -->
+
+<!-- ============ RUMAIZ PANEL ============ -->
+<div class="panel" id="panel-rumaiz">
+  <div class="rum-stats">
+    <div class="big" id="rum-remain">22</div>
+    <div class="lab">Classes Remaining</div>
+    <div class="time" id="rum-time">~22 hours of content</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎬 Rumaiz Chemistry Classes</div>
+    <div id="rum-list"></div>
+  </div>
+</div>
+<!-- ============ END RUMAIZ ============ -->
+
+<!-- ============ SCORES PANEL ============ -->
+<div class="panel" id="panel-scores">
+  <div class="card">
+    <h3 style="margin-bottom:6px;font-size:1rem">📊 Score Tracker</h3>
+    <p style="font-size:.82rem;color:var(--dm);margin-bottom:16px">Log your actual scores. Real numbers = real progress. Subject progress bars on the dashboard use these scores.</p>
+    <div class="score-form">
+      <select id="sc-sub"><option>Maths</option><option>Physics</option><option>Chemistry</option></select>
+      <input type="text" id="sc-year" placeholder="Year (e.g. 2023)">
+      <input type="text" id="sc-score" placeholder="Score (e.g. 65% or 38/50)">
+      <button id="sc-add">Log Score</button>
+    </div>
+    <table class="score-table">
+      <thead><tr><th>Date</th><th>Subject</th><th>Year</th><th>Score</th></tr></thead>
+      <tbody id="score-body"></tbody>
+    </table>
+    <div class="score-chart">
+      <div class="card-title">📈 Progress Chart</div>
+      <canvas id="score-chart-canvas"></canvas>
+    </div>
+    <div style="margin-top:20px;background:var(--sf2);border-radius:var(--r);padding:16px">
+      <h4 style="margin-bottom:10px;font-size:.85rem">🎯 Phase Thresholds</h4>
+      <div style="font-size:.8rem;color:var(--dm);margin-bottom:8px"><strong style="color:var(--p1)">Phase 1 End (Day 24):</strong> Maths 60%+ | Phys MCQ 32/50 | Chem MCQ 32/50</div>
+      <div style="font-size:.8rem;color:var(--dm);margin-bottom:8px"><strong style="color:var(--p2)">Phase 2 End (Day 9):</strong> Maths 75%+ | Phys MCQ 38/50 | Chem MCQ 38/50</div>
+      <div style="font-size:.8rem;color:var(--dm)"><strong style="color:var(--p3)">Phase 3 End (Day 1):</strong> 75%+ avg on last 3 sims</div>
+    </div>
+  </div>
+</div>
+<!-- ============ END SCORES ============ -->
+
+<!-- ============ WEEKLY TEMPLATE PANEL ============ -->
+<div class="panel" id="panel-week">
+  <div class="card">
+    <h3 style="margin-bottom:6px;font-size:1rem">🗓️ Weekly Time Template</h3>
+    <div class="wk-grid">
+      <div class="wk-card"><h4>Mon/Fri</h4><div class="wk-blk fr"><div class="wt">7:00–8:30</div><div class="ws">🗡️ Maths</div></div><div class="wk-blk fx"><div class="wt">9:00–10:30</div><div class="ws">📚 Siva Sir</div></div><div class="wk-blk fr"><div class="wt">11:00–1:00</div><div class="ws">🔬 Phys/Chem</div></div><div class="wk-blk fr"><div class="wt">2:30–4:30</div><div class="ws">⚡ MCQ/Paper</div></div><div class="wk-blk fx"><div class="wt">6:00–8:00</div><div class="ws">🎓 Naveen Sir</div></div><div class="wk-blk fr"><div class="wt">9:00–10:30</div><div class="ws">🦉 Rumaiz+Log</div></div></div>
+      <div class="wk-card"><h4>Tue/Thu</h4><div class="wk-blk fr"><div class="wt">7:00–8:30</div><div class="ws">🗡️ Maths</div></div><div class="wk-blk fx"><div class="wt">9:00–10:30</div><div class="ws">📚 Siva Sir</div></div><div class="wk-blk fr"><div class="wt">11:00–1:00</div><div class="ws">🔬 Phys/Chem</div></div><div class="wk-blk fr"><div class="wt">2:30–4:30</div><div class="ws">⚡ MCQ/Paper</div></div><div class="wk-blk fr"><div class="wt">9:00–10:30</div><div class="ws">🦉 Rumaiz+Log</div></div></div>
+      <div class="wk-card" style="border:1px solid var(--ac)"><h4 style="color:var(--ac)">Wednesday 🔥</h4><div class="wk-blk fr"><div class="wt">7:30–9:30</div><div class="ws">⚔️ Block 1</div></div><div class="wk-blk fr"><div class="wt">10:00–12:00</div><div class="ws">⚔️ Block 2</div></div><div class="wk-blk fr"><div class="wt">2:00–3:30</div><div class="ws">⚔️ Block 3</div></div></div>
+      <div class="wk-card"><h4>Saturday</h4><div class="wk-blk fr"><div class="wt">7:00–8:30</div><div class="ws">🗡️ Maths</div></div><div class="wk-blk fr"><div class="wt">10:00–12:00</div><div class="ws">🔬 Deep Work</div></div><div class="wk-blk fr"><div class="wt">2:30–4:30</div><div class="ws">⚡ Paper</div></div><div class="wk-blk fr"><div class="wt">9:00–10:30</div><div class="ws">🦉 Rumaiz+Log</div></div></div>
+      <div class="wk-card" style="border:1px solid var(--ac4)"><h4 style="color:var(--ac4)">Sunday ✅</h4><div class="wk-blk fr"><div class="wt">Morning</div><div class="ws">Error Sweep</div></div><div class="wk-blk fr"><div class="wt">Afternoon</div><div class="ws">Catch-up</div></div><div class="wk-blk fr"><div class="wt">Evening</div><div class="ws">Rest + Plan</div></div></div>
+    </div>
+    <div style="background:var(--sf2);border-radius:var(--r);padding:14px;font-size:.82rem;color:var(--dm)">
+      <strong style="color:var(--tx)">The Rule:</strong> Between blocks, leave the desk. Walk. Eat. Shower. No YouTube during breaks. YouTube only after Night Owl block IF all MVD tasks are done.
+    </div>
+  </div>
+</div>
+<!-- ============ END WEEKLY ============ -->
+
+<!-- ============ TOOLS PANEL ============ -->
+<div class="panel" id="panel-tools">
+  <div class="card">
+    <h3 style="margin-bottom:6px;font-size:1rem">🛠️ Tools & Settings</h3>
+
+    <div style="margin-top:16px">
+      <div class="card-title">💾 Data Backup</div>
+      <div class="last-saved" id="last-saved" style="margin-bottom:12px">
+        <span class="ls-dot"></span>
+        <span>Last saved: never</span>
+      </div>
+      <div class="tools">
+        <button id="export-btn">📥 Export Data</button>
+        <button id="import-btn">📤 Import Data</button>
+        <input type="file" id="import-file" style="display:none" accept=".json">
+        <button id="reset-all-btn">🗑️ Reset All</button>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="card-title">⚙️ Settings</div>
+      <div style="background:var(--sf2);border-radius:var(--r);padding:16px;margin-bottom:12px">
+        <label style="display:block;font-size:.82rem;margin-bottom:8px;font-weight:600">🎯 Exam Date & Time</label>
+        <input type="datetime-local" id="exam-date-input" style="background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-sm);padding:9px 12px;color:var(--tx);font-size:.82rem;width:100%;margin-bottom:8px">
+        <p style="font-size:.72rem;color:var(--dm)">Default: Aug 10, 2026 8:30 AM. Change this if your exam date is different.</p>
+      </div>
+      <div style="background:var(--sf2);border-radius:var(--r);padding:16px;margin-bottom:12px">
+        <label style="display:block;font-size:.82rem;margin-bottom:8px;font-weight:600">📅 Day Tracking Start Date</label>
+        <input type="datetime-local" id="start-date-input" style="background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-sm);padding:9px 12px;color:var(--tx);font-size:.82rem;width:100%;margin-bottom:8px">
+        <p style="font-size:.72rem;color:var(--dm)">Day 43 starts from this date. Defaults to when you first opened the app. Override only if needed.</p>
+        <button class="btn btn-secondary" id="reset-start-btn" style="margin-top:8px;font-size:.75rem;padding:8px 14px">Reset to First Open</button>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="card-title">🖨️ Print</div>
+      <div style="background:var(--sf2);border-radius:var(--r);padding:16px;margin-bottom:12px">
+        <p style="font-size:.82rem;color:var(--dm);margin-bottom:12px">Print today's day plan as a clean checklist. Perfect for exam eve (Day 1) or any day you want a paper copy.</p>
+        <button class="btn btn-primary" id="print-today-btn">🖨️ Print Today's Checklist</button>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="card-title">📊 Data Summary</div>
+      <div style="font-size:.82rem;color:var(--dm);line-height:1.9;background:var(--sf2);border-radius:var(--r);padding:16px">
+        <div>Days completed: <strong id="sum-days" style="color:var(--tx)">0</strong></div>
+        <div>Tasks checked: <strong id="sum-tasks" style="color:var(--tx)">0</strong></div>
+        <div>Custom tasks: <strong id="sum-custom" style="color:var(--tx)">0</strong></div>
+        <div>Errors logged: <strong id="sum-errors" style="color:var(--tx)">0</strong></div>
+        <div>Scores recorded: <strong id="sum-scores" style="color:var(--tx)">0</strong></div>
+        <div>Rumaiz classes done: <strong id="sum-rumaiz" style="color:var(--tx)">0</strong></div>
+        <div>Current streak: <strong id="sum-streak" style="color:var(--tx)">0</strong> days</div>
+        <div>Storage engine: <strong style="color:var(--ac4)">IndexedDB + localStorage</strong></div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="card-title">⌨️ Keyboard Shortcuts</div>
+      <div style="font-size:.82rem;color:var(--dm);line-height:1.9;background:var(--sf2);border-radius:var(--r);padding:16px">
+        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">1-9</kbd> Switch tabs</div>
+        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">Space</kbd> Start/Pause timer</div>
+        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">R</kbd> Reset timer</div>
+        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">T</kbd> Scroll to today</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============ END TOOLS ============ -->
+
+<!-- ============ PRINT VIEW (hidden, only for print) ============ -->
+<div class="panel" id="print-view" style="display:none">
+  <div id="print-content"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<div class="bottom-nav">
+  <button class="bn-item active" data-tab="dash"><span class="bn-icon">📋</span>Home</button>
+  <button class="bn-item" data-tab="plan"><span class="bn-icon">📅</span>Plan</button>
+  <button class="bn-item" data-tab="today"><span class="bn-icon">🗓️</span>Today</button>
+  <button class="bn-item" data-tab="timer"><span class="bn-icon">⏱️</span>Timer</button>
+  <button class="bn-item" data-tab="more"><span class="bn-icon">⋯</span>More</button>
+</div>
+
+<!-- ============ FLOATING SCROLL BUTTON ============ -->
+<button class="scroll-today" id="float-scroll-today" title="Scroll to today">📍</button>
+
+<!-- ============ CELEBRATION OVERLAY ============ -->
+<div class="celebration" id="celebration">
+  <div class="celebration-content">
+    <h2>🎉 Session Complete!</h2>
+    <p>Great work. Take a 5-minute break.</p>
+    <button class="btn btn-primary" id="celeb-close">Continue</button>
+  </div>
+  <div id="confetti-container"></div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   STORAGE ENGINE — IndexedDB + localStorage hybrid
+   ============================================================ */
+const Storage = {
+  DB_NAME: 'alWarPlanDB',
+  DB_VERSION: 1,
+  LS_KEY: 'alSprintV4',
+  db: null,
+  cache: {},
+  lastSaved: null,
+
+  async init() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('kv')) {
+          db.createObjectStore('kv', { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = (e) => {
+        this.db = e.target.result;
+        this.loadFromLocalStorage();
+        this.migrate().then(() => resolve());
+      };
+      req.onerror = () => {
+        // Fallback to localStorage only
+        this.loadFromLocalStorage();
+        resolve();
+      };
+    });
+  },
+
+  loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(this.LS_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        this.cache = data;
+      }
+    } catch(e) { this.cache = {}; }
+  },
+
+  async migrate() {
+    // Try loading from IndexedDB
+    const idbData = await this.getIDB('appData');
+    if (idbData) {
+      // Merge: IDB takes priority, but fill missing from localStorage
+      this.cache = Object.assign({}, this.cache, idbData);
+    }
+    // Ensure structure
+    if (!this.cache.done) this.cache.done = [];
+    if (!this.cache.errs) this.cache.errs = [];
+    if (!this.cache.chk) this.cache.chk = {};
+    if (!this.cache.scores) this.cache.scores = [];
+    if (!this.cache.rum) this.cache.rum = {};
+    if (!this.cache.rit) this.cache.rit = {};
+    if (!this.cache.customTasks) this.cache.customTasks = {};
+    if (!this.cache.focus) this.cache.focus = { count: 0, time: 0, date: null, totalSessions: 0 };
+    if (!this.cache.settings) this.cache.settings = {};
+    if (!this.cache.settings.examDate) this.cache.settings.examDate = '2026-08-10T08:30:00';
+    if (!this.cache.settings.startDate) this.cache.settings.startDate = new Date().toISOString();
+    if (!this.cache.streak) this.cache.streak = 0;
+    if (!this.cache.lastStreakDate) this.cache.lastStreakDate = null;
+    if (!this.cache.version) this.cache.version = 4;
+    this.lastSaved = this.cache.lastSaved || null;
+    await this.save();
+  },
+
+  getIDB(key) {
+    return new Promise((resolve) => {
+      if (!this.db) return resolve(null);
+      try {
+        const tx = this.db.transaction('kv', 'readonly');
+        const store = tx.objectStore('kv');
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      } catch(e) { resolve(null); }
+    });
+  },
+
+  setIDB(key, value) {
+    return new Promise((resolve) => {
+      if (!this.db) return resolve();
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        const store = tx.objectStore('kv');
+        store.put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch(e) { resolve(); }
+    });
+  },
+
+  async save() {
+    this.cache.lastSaved = new Date().toISOString();
+    this.lastSaved = this.cache.lastSaved;
+    // Save to localStorage (fast, synchronous)
+    try {
+      localStorage.setItem(this.LS_KEY, JSON.stringify(this.cache));
+    } catch(e) { /* quota exceeded — IDB still has it */ }
+    // Save to IndexedDB (durable)
+    await this.setIDB('appData', this.cache);
+  },
+
+  get(key) { return this.cache[key]; },
+  set(key, val) { this.cache[key] = val; },
+
+  export() {
+    return JSON.stringify(this.cache, null, 2);
+  },
+
+  async import(jsonStr) {
+    const data = JSON.parse(jsonStr);
+    this.cache = data;
+    if (!this.cache.version) this.cache.version = 4;
+    await this.save();
+  },
+
+  async reset() {
+    this.cache = {
+      version: 4,
+      done: [], errs: [], chk: {}, scores: [], rum: {}, rit: {},
+      customTasks: {}, focus: { count: 0, time: 0, date: null, totalSessions: 0 },
+      settings: {
+        examDate: '2026-08-10T08:30:00',
+        startDate: new Date().toISOString()
+      },
+      streak: 0, lastStreakDate: null, lastSaved: new Date().toISOString()
+    };
+    localStorage.removeItem(this.LS_KEY);
+    await this.save();
+  }
+};
+
+/* ============================================================
+   DATE/TIME ENGINE — countdown + day tracking
+   ============================================================ */
+const DateEngine = {
+  get examDate() {
+    const s = Storage.get('settings') || {};
+    return new Date(s.examDate || '2026-08-10T08:30:00');
+  },
+  get startDate() {
+    const s = Storage.get('settings') || {};
+    return new Date(s.startDate || new Date().toISOString());
+  },
+
+  getTodayDayNumber() {
+    // Day 43 = startDate. Each calendar day that passes, day number decreases by 1.
+    const now = new Date();
+    const start = this.startDate;
+    const diffMs = now - start;
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    let dayNum = 43 - diffDays;
+    return Math.max(1, Math.min(43, dayNum));
+  },
+
+  getCountdown() {
+    const now = new Date();
+    const exam = this.examDate;
+    let diff = exam - now;
+    if (diff < 0) diff = 0;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    return { days, hours, minutes, seconds, total: diff };
+  },
+
+  getPhase(dayNum) {
+    if (dayNum >= 24) return 1;
+    if (dayNum >= 9) return 2;
+    return 3;
+  },
+
+  getPhaseClass(dayNum) {
+    return 'd' + this.getPhase(dayNum);
+  },
+
+  // Check if a date string is today
+  isToday(dateStr) {
+    return new Date(dateStr).toDateString() === new Date().toDateString();
+  },
+
+  // Format date for display
+  formatDate(d) {
+    return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  },
+
+  // Get current time block
+  getCurrentBlock() {
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const blocks = [
+      { start: 7*60, end: 8*60+30, name: 'Morning Blade', icon: '🌅', desc: 'Maths focus block' },
+      { start: 9*60, end: 10*60+30, name: 'Siva Sir', icon: '📚', desc: 'Chemistry class + recall' },
+      { start: 11*60, end: 13*60, name: 'Architect', icon: '🔬', desc: 'Physics/Chem practice' },
+      { start: 14*60+30, end: 16*60+30, name: 'Simulator', icon: '⚡', desc: 'MCQ / Paper practice' },
+      { start: 18*60, end: 20*60, name: 'Naveen Sir', icon: '🎓', desc: 'Physics class (Mon/Fri)' },
+      { start: 21*60, end: 22*60+30, name: 'Night Owl', icon: '🦉', desc: 'Rumaiz + Error log' }
+    ];
+    for (let b of blocks) {
+      if (minutes >= b.start && minutes < b.end) return { ...b, status: 'now' };
+    }
+    // Find next block
+    for (let b of blocks) {
+      if (minutes < b.start) return { ...b, status: 'next' };
+    }
+    return null;
+  }
+};
+
+/* ============================================================
+   DAY DATA — all 43 days
+   ============================================================ */
+const DAY_DATA = [
+  { n:43, phase:1, title:'🚀 DAY 43 — MATHS DIAGNOSTIC', sub:'Face the truth. One paper. Score everything. Build your Gap Map.',
+    mvd:[
+      {tag:'tm',text:'Open ANY recent Maths Paper I. Attempt 5 questions blind. No notes. No fear.'},
+      {tag:'tm',text:'Check answers with marking scheme. For each wrong answer: write the topic + what you forgot in Error Log.'},
+      {tag:'',text:'📱 Put phone charger across the room TONIGHT. This is non-negotiable.'}
+    ],
+    blocks:[
+      {title:'🌅 Morning Blade 7:00–8:30 | Maths Diagnostic',items:[
+        {tag:'tm',text:'Full Maths Paper I under timed conditions (2.5 hrs if possible, or minimum 90 min for Part A). Score yourself.'},
+        {tag:'tm',text:'After scoring: label every question as ✅ OK / 🌫 Foggy / ❌ Blank. This is your GAP MAP.'}
+      ]},
+      {title:'📚 Siva Sir 9:00–10:30 + 30min',items:[
+        {tag:'tc',text:'Attend class. After: write 3 things you learned WITHOUT looking at notes.'}
+      ]},
+      {title:'🔬 Architect 11:00–1:00 | Chem Quick Recon',items:[
+        {tag:'tc',text:'Open ANY recent Chem Paper II Part A. Attempt Q1 (Bonding) + Q3 (Physical Math). Just see where you stand.'}
+      ]},
+      {title:'🦉 Night Owl 9:00–10:30',items:[
+        {tag:'tc',text:'1 Rumaiz recording (Organic — start clearing backlog). Solve every question he solves.'},
+        {tag:'',text:'Review your Maths Gap Map. Sleep by 11:30 PM. Phone stays across the room.'}
+      ]}
+    ]
+  },
+  { n:42, phase:1, title:'DAY 42 — PHYSICS DIAGNOSTIC', sub:'Physics MCQ + structured. Score. Add to Gap Map.',
+    mvd:[
+      {tag:'tp',text:'25 MCQs from any recent paper. Score them.'},
+      {tag:'tp',text:'Log wrong answers in Error Log with concept missed.'},
+      {tag:'',text:'Close laptop by 11:30 PM.'}
+    ],
+    blocks:[
+      {title:'🌅 Morning Blade 7:00–8:30',items:[
+        {tag:'tp',text:'Full Physics Paper I MCQ (50 questions, 100 min). Strict timing. Score yourself.'},
+        {tag:'tp',text:'Build Physics Gap Map: label each MCQ topic as ✅ / 🌫 / ❌.'}
+      ]},
+      {title:'📚 Siva Sir + 🔬 Architect',items:[
+        {tag:'tc',text:'Siva Sir + 30min recall.'},
+        {tag:'tp',text:'Attempt 2 structured questions from Paper II (Mechanics + Electricity). Autopsy with marking scheme.'}
+      ]},
+      {title:'🦉 Night Owl',items:[
+        {tag:'tc',text:'1 Rumaiz recording. Solve in real time.'}
+      ]}
+    ]
+  },
+  { n:41, phase:1, title:'DAY 41 — CHEM DIAGNOSTIC + GAP MAP COMPLETE', sub:'Chem MCQ + structured. Finalize your 3-subject Gap Map.',
+    mvd:[
+      {tag:'tc',text:'25 Chem MCQs from any recent paper. Score + log errors.'},
+      {tag:'',text:'Complete your Gap Map for all 3 subjects. Write it down on paper.'},
+      {tag:'',text:'Close laptop by 11:30 PM.'}
+    ],
+    blocks:[
+      {title:'🌅 Morning Blade',items:[
+        {tag:'tc',text:'Full Chemistry Paper I MCQ (50 Q, 110 min). Score. Build Chem Gap Map.'}
+      ]},
+      {title:'📚 Siva Sir + 🔬 Architect',items:[
+        {tag:'tc',text:'Siva Sir + recall.'},
+        {tag:'tc',text:'Chem Paper II Part A: attempt Q1 + Q3 + Q4. Mark scheme autopsy.'}
+      ]},
+      {title:'⚡ Simulator 2:30–4:30',items:[
+        {tag:'tm',text:'Revisit your foggiest Maths topic from Day 43 diagnostic. Attempt 2-3 questions. Dictionary (notes) allowed ONLY after 15-min struggle.'}
+      ]},
+      {title:'🦉 Night Owl',items:[
+        {tag:'tc',text:'1 Rumaiz recording.'}
+      ]}
+    ]
+  },
+  { n:40, phase:1, title:'🔥 DAY 40 — WEDNESDAY WEAPON: MATHS REBOOT', sub:'No classes. Maths gets the entire day. Attack your Gap Map.',
+    mvd:[
+      {tag:'tm',text:'5 Maths questions from your WEAKEST Gap Map area. Blind attempt + autopsy.'},
+      {tag:'',text:'Log all gaps in Error Log.'},
+      {tag:'',text:'No YouTube until Night Owl block is done.'}
+    ],
+    blocks:[
+      {title:'⚔️ Block 1: 7:30–9:30 | Maths Calculus Mining',items:[
+        {tag:'tm',text:'Take 2-3 past papers. Do ONLY the Calculus questions. Limits, Integration, Diff Equations. Find the repeating patterns.'},
+        {tag:'tm',text:'For each: write the TRIGGER (what word in the question tells you the method). Build a trigger list.'}
+      ]},
+      {title:'⚔️ Block 2: 10:00–12:00 | Maths Algebra + Mechanics',items:[
+        {tag:'tm',text:'Complex Numbers + Matrices questions from 2-3 papers. Same mining approach.'},
+        {tag:'tm',text:'Mechanics: Statics/Dynamics questions. Find the templates.'}
+      ]},
+      {title:'⚔️ Block 3: 2:00–3:30 | Chem/Physics Light',items:[
+        {tag:'tc',text:'Organic conversion map: draw from memory. Fill gaps with dictionary.'},
+        {tag:'tc',text:'1 Rumaiz recording.'}
+      ]}
+    ]
+  },
+  { n:39, phase:1, title:'DAY 39 — Maths Calculus + Physics Electricity + Siva + Naveen', sub:'Mon/Fri pattern: Morning Maths, Siva 9-10:30, Architect Phys, Naveen 6-8',
+    mvd:[
+      {tag:'tm',text:'3 Maths questions from Gap Map weak zone.'},
+      {tag:'tp',text:'Attend Naveen Sir 6-8PM.'},
+      {tag:'tc',text:'1 Rumaiz recording.'}
+    ],
+    blocks:[
+      {title:'🌅 Morning Blade',items:[
+        {tag:'tm',text:'Calculus: mine integration techniques from 2 papers. Find partial fractions / trig sub / by parts patterns.'}
+      ]},
+      {title:'📚 Siva Sir + 🔬 Architect',items:[
+        {tag:'tc',text:'Siva Sir + recall.'},
+        {tag:'tp',text:'Electricity MCQs: 15 questions targeting circuits, internal resistance, Wheatstone bridge.'}
+      ]},
+      {title:'🦉 Night Owl',items:[
+        {tag:'tc',text:'1 Rumaiz + error log review.'}
+      ]}
+    ]
+  },
+  { n:38, phase:1, title:'DAY 38 — Maths Mechanics + Chem Ksp/Buffers', sub:'Siva Sir · Focus: Statics/Dynamics + Physical Chemistry math',
+    mvd:[
+      {tag:'tm',text:'2 Mechanics questions blind + autopsy.'},
+      {tag:'tc',text:'1 Ksp or Buffer problem from past paper.'},
+      {tag:'tc',text:'1 Rumaiz recording.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Mechanics: mine Statics (moments, friction) + Dynamics (projectiles, SHM) from 2-3 papers.'},
+        {tag:'tc',text:'Siva Sir. Ksp/Buffer: solve 3 back-to-back from different years. Note the ICE table template.'},
+        {tag:'tp',text:'Physics MCQ 2020 Q1-25. Score + log errors.'}
+      ]}
+    ]
+  },
+  { n:37, phase:1, title:'DAY 37 — ERROR DESTROY #1 + Maths Diff Equations', sub:'Weekly error sweep. Clear top 5 errors from this week.',
+    mvd:[
+      {tag:'',text:'Re-attempt your top 3 errors from Error Log. Cold, no notes.'},
+      {tag:'tm',text:'2 Diff Eq questions.'},
+      {tag:'tc',text:'1 Rumaiz recording.'}
+    ],
+    blocks:[
+      {title:'🔥 Error Destroy Block (Morning + Architect)',items:[
+        {tag:'',text:'Open Error Log. Pick the 5 most repeated mistake-types this week. Redo those exact question types fresh.'},
+        {tag:'',text:'Got them right? Check them off. Still wrong? Flag for next sweep.'}
+      ]},
+      {title:'⚡ Simulator',items:[
+        {tag:'tm',text:'Diff Equations: first-order separable + integrating factor from 2 papers.'},
+        {tag:'tc',text:'Siva Sir. Energetics: Hess Law + Born-Haber from 2019-2021.'}
+      ]}
+    ]
+  },
+  { n:36, phase:1, title:'🔥 DAY 36 — WEDNESDAY WEAPON 2', sub:'No classes. Physics Full MCQ + Maths Paper II Part A + Chem Essay Recon',
+    mvd:[
+      {tag:'tp',text:'Full Physics MCQ paper (50 Q, 100 min).'},
+      {tag:'tm',text:'2 Maths Paper II questions.'},
+      {tag:'',text:'Log all errors.'}
+    ],
+    blocks:[
+      {title:'⚔️ Block 1 + 2',items:[
+        {tag:'tp',text:'Full Physics Paper I MCQ + Paper II Part A. Timed. Score + deep analysis.'},
+        {tag:'tm',text:'Maths Paper II Part A structured questions from same year.'}
+      ]},
+      {title:'⚔️ Block 3',items:[
+        {tag:'tc',text:'Essay Recon: look at 2018-2022 essay options. Identify your 4 strongest = STRONGHOLDS. Write down the 2 you are dropping FOREVER.'},
+        {tag:'tc',text:'1 Rumaiz + Organic map from memory.'}
+      ]}
+    ]
+  },
+  { n:35, phase:1, title:'DAY 35 — Maths Vectors + Physics Thermal + Siva + Naveen', sub:'Monday pattern. Vectors + Thermal MCQs.',
+    mvd:[
+      {tag:'tm',text:'2 Vector questions.'},
+      {tag:'tp',text:'Naveen Sir 6-8PM.'},
+      {tag:'tc',text:'1 Rumaiz recording.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Vectors: dot/cross product, line equations from 2 papers.'},
+        {tag:'tp',text:'Thermal: 20 MCQs from 2018-2021. Heat capacity, latent heat, ideal gas.'},
+        {tag:'tc',text:'Siva Sir + consolidation.'}
+      ]}
+    ]
+  },
+  { n:34, phase:1, title:'DAY 34 — Maths Complex Numbers + Chem Electrochemistry', sub:'De Moivre + EMF cell calculations',
+    mvd:[
+      {tag:'tm',text:'2 Complex Numbers questions.'},
+      {tag:'tc',text:'1 Electrochemistry problem.'},
+      {tag:'tc',text:'1 Rumaiz recording.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Complex Numbers: De Moivre, Argand from 2-3 papers. Find the argument/modulus template.'},
+        {tag:'tc',text:'Siva Sir. Electrochemistry: EMF, electrode equations from 2019-2022.'},
+        {tag:'tp',text:'Magnetism MCQs: force on conductor, induced EMF. 15 Q.'}
+      ]}
+    ]
+  },
+  { n:33, phase:1, title:'🔥 DAY 33 — SUNDAY RECOVERY + ERROR SWEEP #2', sub:'Lighter day. Catch up on missed tasks. Weekly error destroy.',
+    mvd:[
+      {tag:'',text:'Re-attempt top 3 errors from this week.'},
+      {tag:'',text:'Catch up on ANY missed task from this week.'},
+      {tag:'',text:'Sleep by 10:30 PM — recovery matters.'}
+    ],
+    blocks:[
+      {title:'Flexible Blocks',items:[
+        {tag:'',text:'Use this day to clear backlog: missed Rumaiz, unlogged errors, unfinished questions.'},
+        {tag:'tm',text:'If Maths still foggy: do 3 more questions from weakest area.'},
+        {tag:'tp',text:'If Physics weak: 15 more MCQs from weakest unit.'}
+      ]}
+    ]
+  },
+  { n:32, phase:1, title:'🔥 DAY 32 — WEDNESDAY WEAPON 3', sub:'Maths Full Paper + Chem MCQ Full + Physics Structured',
+    mvd:[
+      {tag:'tm',text:'Full Maths Paper I (2.5 hrs).'},
+      {tag:'',text:'Score + log errors.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'⚔️ Full Day',items:[
+        {tag:'tm',text:'Block 1: Full Maths Paper I. Score. Note time bottlenecks.'},
+        {tag:'tc',text:'Block 2: Full Chem MCQ Paper I (110 min). Score.'},
+        {tag:'tp',text:'Block 3: Physics Paper II Part A structured. Mark scheme autopsy.'}
+      ]}
+    ]
+  },
+  { n:31, phase:1, title:'DAY 31 — Maths Integration Applications + Chem d-block + Naveen', sub:'Area/volume + coordination chemistry',
+    mvd:[
+      {tag:'tm',text:'2 Integration area/volume questions.'},
+      {tag:'tp',text:'Naveen Sir 6-8PM.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Integration: area between curves, volume of revolution from 2 papers.'},
+        {tag:'tc',text:'Siva Sir. d-block: colour, magnetic, ligand field from 2017-2019.'}
+      ]}
+    ]
+  },
+  { n:30, phase:1, title:'DAY 30 — Maths Trigonometry + Physics Gravitation', sub:'Trig identities + gravitational fields',
+    mvd:[
+      {tag:'tm',text:'2 Trig questions.'},
+      {tag:'tp',text:'10 Gravitation MCQs.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Trig: general solutions, compound angles, inverse trig from 2-3 papers.'},
+        {tag:'tp',text:'Gravitational fields: potential, orbital mechanics from MCQ + structured.'},
+        {tag:'tc',text:'Siva Sir + Chem Kinetics: rate law + Arrhenius from past papers.'}
+      ]}
+    ]
+  },
+  { n:29, phase:1, title:'DAY 29 — Maths Stats + Chem Organic Deep + Naveen', sub:'Probability distributions + organic mechanisms',
+    mvd:[
+      {tag:'tm',text:'2 Stats questions.'},
+      {tag:'tp',text:'Naveen Sir.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Stats: normal distribution, Z-scores, probability from 2 papers.'},
+        {tag:'tc',text:'Siva Sir. Organic: mechanism drill — electrophilic sub, nucleophilic addition, condensation.'}
+      ]}
+    ]
+  },
+  { n:28, phase:1, title:'🔥 DAY 28 — WEDNESDAY WEAPON 4', sub:'Chem Full MCQ + Maths Paper II Part B Essay + Physics MCQ',
+    mvd:[
+      {tag:'tc',text:'Full Chem MCQ paper.'},
+      {tag:'tm',text:'1 Essay question attempt.'},
+      {tag:'',text:'Log all errors.'}
+    ],
+    blocks:[
+      {title:'⚔️ Full Day',items:[
+        {tag:'tc',text:'Block 1: Full Chem Paper I MCQ (110 min). Target: 35/50.'},
+        {tag:'tm',text:'Block 2: Maths Paper II Part B — attempt 1 full essay timed.'},
+        {tag:'tp',text:'Block 3: Full Physics MCQ (100 min). Score + log.'}
+      ]}
+    ]
+  },
+  { n:27, phase:1, title:'DAY 27 — Maths Inequalities + Physics Electronics + Siva', sub:'Modulus functions + transistor/op-amp MCQs',
+    mvd:[
+      {tag:'tm',text:'2 Inequality questions.'},
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Inequalities + modulus from 2 papers.'},
+        {tag:'tp',text:'Electronics: transistor, op-amp, diode — 15 MCQs.'},
+        {tag:'tc',text:'Organic map from memory. Fill gaps.'}
+      ]}
+    ]
+  },
+  { n:26, phase:1, title:'DAY 26 — Maths SHM + Chem Inorganic + Naveen', sub:'SHM equations + periodic table patterns',
+    mvd:[
+      {tag:'tm',text:'2 SHM/mechanics questions.'},
+      {tag:'tp',text:'Naveen Sir.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'SHM: derive equations, apply to past paper questions.'},
+        {tag:'tc',text:'Siva Sir. Inorganic: periodic trends, s/p-block from past papers.'}
+      ]}
+    ]
+  },
+  { n:25, phase:1, title:'🔥 DAY 25 — SUNDAY RECOVERY + ERROR SWEEP #3', sub:'Catch up. Error destroy. Phase 1 almost done.',
+    mvd:[
+      {tag:'',text:'Re-attempt top 5 errors from Error Log.'},
+      {tag:'',text:'Catch up on any missed tasks this week.'},
+      {tag:'',text:'Sleep by 10:30 PM.'}
+    ],
+    blocks:[
+      {title:'Flexible',items:[
+        {tag:'',text:'Focus on your WEAKEST subject today. Full paper if possible.'},
+        {tag:'',text:'Confirm your 4 Chem stronghold essays. Write them down.'}
+      ]}
+    ]
+  },
+  { n:24, phase:1, title:'DAY 24 — PHASE 1 CAPSTONE: Score Check', sub:'Take 1 paper per subject. Log scores. Check against thresholds.',
+    mvd:[
+      {tag:'',text:'Attempt 1 timed MCQ paper (any subject). Log score.'},
+      {tag:'',text:'Compare with Phase 1 targets: Maths 60%, Phys MCQ 32/50, Chem MCQ 32/50.'},
+      {tag:'',text:'Note which subject needs the most work in Phase 2.'}
+    ],
+    blocks:[
+      {title:'Full Day',items:[
+        {tag:'tm',text:'Morning: 1 Maths paper timed. Score.'},
+        {tag:'tc',text:'Siva Sir. Then: 1 Chem MCQ timed. Score.'},
+        {tag:'tp',text:'1 Physics MCQ timed. Score.'},
+        {tag:'',text:'📊 Record all 3 scores in Score Tracker. Phase 2 starts tomorrow.'}
+      ]}
+    ]
+  },
+  { n:23, phase:2, title:'⚡ DAY 23 — Phase 2 Launch: Error Log Assault', sub:'Systematic destruction of every flagged error begins.',
+    mvd:[
+      {tag:'',text:'Re-attempt 3 errors from Error Log. Cold.'},
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'tc',text:'1 Rumaiz (if backlog remains).'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Morning: Redo top 3 Maths error types from Phase 1. No notes. Time yourself.'},
+        {tag:'tp',text:'Redo top 3 Physics errors. Did you get them this time?'},
+        {tag:'tc',text:'Stronghold Essay 1: solve from 2 different years. Build keyword list.'}
+      ]}
+    ]
+  },
+  { n:22, phase:2, title:'DAY 22 — MCQ Speed Day + Chem Stronghold 2', sub:'Speed focus: can you do each MCQ in under 2.5 min?',
+    mvd:[
+      {tag:'tp',text:'25 Physics MCQs timed (50 min).'},
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'tc',text:'1 Rumaiz.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'4 questions back-to-back. Speed focus: under 12 min each.'},
+        {tag:'tc',text:'Full Chem MCQ 2024 Paper. 100 min. Target: 38/50.'},
+        {tag:'tc',text:'Stronghold Essay 2: solve from 2 years. Keyword list.'}
+      ]}
+    ]
+  },
+  { n:21, phase:2, title:'🔥 DAY 21 — WEDNESDAY WEAPON 5', sub:'Maths Full Paper + Chem Strongholds 1&2 Deep + Physics Structured',
+    mvd:[
+      {tag:'tm',text:'Full Maths Paper I.'},
+      {tag:'tc',text:'1 stronghold essay attempt.'},
+      {tag:'',text:'Log scores + errors.'}
+    ],
+    blocks:[
+      {title:'⚔️ Full Day',items:[
+        {tag:'tm',text:'Block 1: 2022 Maths Paper I + II Part A. Timed. Score.'},
+        {tag:'tc',text:'Block 2: Stronghold Essays 1&2 from 3 years each. Map templates.'},
+        {tag:'tp',text:'Block 3: 2023 Physics Paper II Part A. Full attempt + marking scheme.'}
+      ]}
+    ]
+  },
+  { n:20, phase:2, title:'DAY 20 — Error Destroy + Stronghold 3&4 + Naveen', sub:'Continue error assault. Build all 4 keyword lists.',
+    mvd:[
+      {tag:'',text:'Re-attempt 3 errors.'},
+      {tag:'tp',text:'Naveen Sir 6-8PM.'},
+      {tag:'tc',text:'1 stronghold essay.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Morning: Speed run 2023 Maths Paper I. How fast can you go?'},
+        {tag:'tc',text:'Stronghold Essays 3&4: 2 years each. Complete all 4 keyword lists.'},
+        {tag:'tc',text:'Siva Sir.'}
+      ]}
+    ]
+  },
+  { n:19, phase:2, title:'DAY 19 — Full Error Sweep + Maths Paper II Essays', sub:'Every open error gets re-attempted today.',
+    mvd:[
+      {tag:'',text:'Re-attempt 5 errors from log.'},
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'tc',text:'1 Rumaiz (final push — backlog should be nearly clear).'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'',text:'🔥 Morning + Architect: Every open error re-attempted. No exceptions.'},
+        {tag:'tm',text:'Simulator: 2024 Maths Paper II Part B — 2 strongest essays timed.'}
+      ]}
+    ]
+  },
+  { n:18, phase:2, title:'🔥 DAY 18 — WEDNESDAY WEAPON 6', sub:'First Full Chem 3-Hour Simulation',
+    mvd:[
+      {tag:'tc',text:'Full Chem paper (3 hrs).'},
+      {tag:'',text:'Score against marking scheme.'},
+      {tag:'',text:'Log every mark lost + why.'}
+    ],
+    blocks:[
+      {title:'⚔️ Full Day',items:[
+        {tag:'tc',text:'Block 1+2 (7:30-12:30): FULL Chem Paper — MCQ + Structured + Essays. 3 hours. No phone. No breaks.'},
+        {tag:'tc',text:'1:00-2:30: Grade yourself ruthlessly. Score every sub-part.'},
+        {tag:'tm',text:'Block 3: 2022 Maths Paper I speed run.'}
+      ]}
+    ]
+  },
+  { n:17, phase:2, title:'DAY 17 — Physics Full Simulation + Siva + Naveen', sub:'First full Physics 3-hour mock',
+    mvd:[
+      {tag:'tp',text:'Full Physics Paper I MCQ (100 min).'},
+      {tag:'tp',text:'Naveen Sir 6-8PM.'},
+      {tag:'',text:'Log score.'}
+    ],
+    blocks:[
+      {title:'All Blocks',items:[
+        {tag:'tm',text:'Morning: 5 questions back-to-back speed + accuracy.'},
+        {tag:'tc',text:'Siva Sir.'},
+        {tag:'tp',text:'Architect + Simulator: Full Physics Paper I + II Part A. Score against marking scheme.'}
+      ]}
+    ]
+  },
+  { n:16, phase:2, title:'DAY 16 — Maths Full Simulation (First Time)', sub:'Full 3-hour Maths mock under real conditions',
+    mvd:[
+      {tag:'tm',text:'Full Maths Paper I (2.5 hrs).'},
+      {tag:'',text:'Score against marking scheme.'},
+      {tag:'',text:'Log every +C forgotten, every method mark missed.'}
+    ],
+    blocks:[
+      {title:'Full Day',items:[
+        {tag:'tm',text:'7:30-12:00: Full Maths Paper I + II. 3 hours total. Real exam timing.'},
+        {tag:'tm',text:'12:30-1:30: Grade. Note every method mark available.'},
+        {tag:'tc',text:'Siva Sir. Stronghold essay 1 from 2024 — best attempt.'}
+      ]}
+    ]
+  },
+  { n:15, phase:2, title:'🔥 DAY 15 — WEDNESDAY WEAPON 7', sub:'Marking Scheme Mastery Day + Full interleaved practice',
+    mvd:[
+      {tag:'',text:'Read 3 marking schemes. Make list of 10 examiner keywords you need to say.'},
+      {tag:'tp',text:'10 definitions from memory.'},
+      {tag:'tm',text:'Method marks: write 1 solution showing every intermediate step.'}
+    ],
+    blocks:[
+      {title:'Full Day',items:[
+        {tag:'',text:'Take your last 3 past papers. Re-read ONLY the marking schemes. Make a keyword list.'},
+        {tag:'tm',text:'Block 2: 2024 Maths Paper I + II Part A timed. Target: 75%.'},
+        {tag:'tp',text:'Block 3: 2024 Physics MCQ. Target: 38/50.'},
+        {tag:'tc',text:'Block 4: 2024 Chem MCQ. Target: 38/50.'}
+      ]}
+    ]
+  },
+  { n:14, phase:2, title:'DAY 14 — Weak Zone Final Strike + Naveen', sub:'Attack your single weakest topic across all subjects',
+    mvd:[
+      {tag:'',text:'3 questions from your WEAKEST topic. Full focus.'},
+      {tag:'tp',text:'Naveen Sir.'},
+      {tag:'tc',text:'4 stronghold essay intros from memory (8 min each).'}
+    ],
+    blocks:[]
+  },
+  { n:13, phase:2, title:'🔥 DAY 13 — SUNDAY RECOVERY + Phase 2 Score Check', sub:'Light review. Log scores. Compare with Phase 2 targets.',
+    mvd:[
+      {tag:'',text:'Review keyword lists and formula sheets. No new problems.'},
+      {tag:'',text:'Log Phase 2 scores. Maths 75%? Phys 38/50? Chem 38/50?'},
+      {tag:'',text:'Sleep by 10:30 PM. Phase 3 starts soon.'}
+    ],
+    blocks:[]
+  },
+  { n:12, phase:2, title:'DAY 12 — Formula Bible + Definition Lock', sub:'Write complete formula sheets from memory for all 3 subjects.',
+    mvd:[
+      {tag:'tm',text:'Write formula sheet from memory. Fill gaps.'},
+      {tag:'tp',text:'15 definitions from memory.'},
+      {tag:'tc',text:'Siva Sir.'}
+    ],
+    blocks:[]
+  },
+  { n:11, phase:2, title:'DAY 11 — Interleaved Speed Sprint', sub:'1hr Maths + 1hr Physics + 1hr Chem. Rapid fire.',
+    mvd:[
+      {tag:'',text:'10 questions across 3 subjects. Speed focus.'},
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'',text:'Log scores.'}
+    ],
+    blocks:[]
+  },
+  { n:10, phase:2, title:'🔥 DAY 10 — WEDNESDAY WEAPON 8: Phase 2 Final', sub:'Full timed papers. Check all thresholds. Phase 3 tomorrow.',
+    mvd:[
+      {tag:'',text:'1 full timed paper (weakest subject).'},
+      {tag:'',text:'Score + log. Compare with targets.'},
+      {tag:'',text:'Sleep by 10:30 PM. Phase 3 starts tomorrow.'}
+    ],
+    blocks:[
+      {title:'⚔️ Full Day',items:[
+        {tag:'tm',text:'Block 1: Full Maths Paper I. Target: 75%.'},
+        {tag:'tp',text:'Block 2: Full Physics MCQ. Target: 38/50.'},
+        {tag:'tc',text:'Block 3: Full Chem MCQ. Target: 38/50.'}
+      ]}
+    ]
+  },
+  { n:9, phase:2, title:'DAY 9 — Light Day + Mental Reset', sub:'Review only. No new papers. Rest well before Phase 3.',
+    mvd:[
+      {tag:'tc',text:'Siva Sir.'},
+      {tag:'',text:'Review keyword lists + formula sheets. 30 min per subject.'},
+      {tag:'',text:'Sleep by 10:30 PM. Phase 3 is biological conditioning.'}
+    ],
+    blocks:[]
+  },
+  { n:8, phase:3, title:'🎯 DAY 8 — Full Chemistry 3-Hour Simulation', sub:'2025 or most recent paper. Exam conditions. No mercy.',
+    mvd:[
+      {tag:'tc',text:'Full Chem paper (3 hrs). Exam conditions.'},
+      {tag:'',text:'Grade with marking scheme. Score every sub-part.'},
+      {tag:'',text:'Log every keyword missed + every mark lost.'}
+    ],
+    blocks:[
+      {title:'Full Day',items:[
+        {tag:'tc',text:'7:30AM: FULL paper. MCQ + Structured + Essays. Quiet room. Phone off. No breaks.'},
+        {tag:'tc',text:'After: Grade. Note every keyword missed.'},
+        {tag:'',text:'Evening: Light review of errors only. Sleep early.'}
+      ]}
+    ]
+  },
+  { n:7, phase:3, title:'DAY 7 — Full Physics 3-Hour Simulation', sub:'Most recent paper. Naveen Sir 6-8PM.',
+    mvd:[
+      {tag:'tp',text:'Full Physics Paper I + II Part A. Timed.'},
+      {tag:'',text:'Score + mark scheme autopsy.'},
+      {tag:'tp',text:'Naveen Sir 6-8PM.'}
+    ],
+    blocks:[]
+  },
+  { n:6, phase:3, title:'🔥 DAY 6 — WEDNESDAY FINAL WEAPON: Full Maths Simulation', sub:'Most recent Maths paper. This is the standard.',
+    mvd:[
+      {tag:'tm',text:'Full Maths Paper I + II. 3 hours.'},
+      {tag:'',text:'Score against marking scheme.'},
+      {tag:'',text:'Full error analysis.'}
+    ],
+    blocks:[]
+  },
+  { n:5, phase:3, title:'DAY 5 — Consolidated Weak Zone Attack', sub:'5 questions you lost most marks on across all simulations. Redo perfectly.',
+    mvd:[
+      {tag:'',text:'Redo 5 weakest questions from Phase 3 sims.'},
+      {tag:'tp',text:'Naveen Sir (final session).'},
+      {tag:'tc',text:'4 stronghold essay keyword review.'}
+    ],
+    blocks:[]
+  },
+  { n:4, phase:3, title:'DAY 4 — Formula Bible + Definition Drill', sub:'No new papers. Brain consolidation.',
+    mvd:[
+      {tag:'tm',text:'Formula sheet from memory (30 min).'},
+      {tag:'tp',text:'20 definitions from memory.'},
+      {tag:'tc',text:'Organic reagent map from memory. Siva Sir.'}
+    ],
+    blocks:[]
+  },
+  { n:3, phase:3, title:'DAY 3 — Final Chemistry Mock', sub:'2023 or next most recent. Should be your best performance yet.',
+    mvd:[
+      {tag:'tc',text:'Full Chem paper. Best performance yet.'},
+      {tag:'',text:'Score. This is your benchmark.'},
+      {tag:'',text:'Sleep by 10 PM. No screens after 9:30.'}
+    ],
+    blocks:[]
+  },
+  { n:2, phase:3, title:'DAY 2 — Light Review Only', sub:'Keyword lists. Formula sheets. No heavy papers.',
+    mvd:[
+      {tag:'',text:'30 min keyword review per subject. No solving.'},
+      {tag:'tc',text:'Siva Sir — last one.'},
+      {tag:'',text:'Pack exam materials. Sleep by 9:30 PM.'}
+    ],
+    blocks:[]
+  },
+  { n:1, phase:3, title:'🏆 DAY 1 — EXAM EVE', sub:'You are ready. Tonight is about calm.',
+    mvd:[
+      {tag:'',text:'Morning: Light walk. Normal breakfast. No papers.'},
+      {tag:'',text:'Read keyword lists one final time — passive reading only.'},
+      {tag:'',text:'Pack pens, calculator, pencils, ID. Confirm venue + time.'},
+      {tag:'',text:'Eat proper meal. Sleep by 9 PM. Alarm at 6 AM.'},
+      {tag:'',text:'Remember: you built a 55-slide morph-animation masterpiece overnight. That person is ready.'}
+    ],
+    blocks:[]
+  }
+];
+
+/* ============================================================
+   RUMAIZ CLASSES
+   ============================================================ */
+const RUMAIZ_CLASSES = [
+  {id:'r1',name:'Organic MCQ Class 1'},{id:'r2',name:'Organic MCQ Class 2'},{id:'r3',name:'Organic MCQ Class 3'},
+  {id:'r4',name:'Gases MCQ 1'},{id:'r5',name:'Gases MCQ 2'},
+  {id:'r6',name:'Energetics MCQ 1'},{id:'r7',name:'Energetics MCQ 2'},{id:'r8',name:'Energetics MCQ 3'},{id:'r9',name:'Energetics MCQ 4'},
+  {id:'r10',name:'Inorganic 1'},{id:'r11',name:'Inorganic 2'},{id:'r12',name:'Inorganic 3'},{id:'r13',name:'Inorganic 4'},{id:'r14',name:'Inorganic 5'},{id:'r15',name:'Inorganic 6'},{id:'r16',name:'Inorganic 7'},
+  {id:'r17',name:'Calculation MCQ 1'},{id:'r18',name:'Calculation MCQ 2'},
+  {id:'r19',name:'Gases Theory (given)'},{id:'r20',name:'Organic Ongoing 1'},{id:'r21',name:'Organic Ongoing 2'},{id:'r22',name:'Organic Ongoing 3'}
+];
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const App = {
+  timerInterval: null,
+  timerSeconds: 25 * 60,
+  timerRunning: false,
+  timerPreset: 25,
+  errFilter: 'all',
+  audioCtx: null,
+  expandedDay: null,
+
+  async init() {
+    await Storage.init();
+    this.rollOverCustomTasks();
+    this.bindEvents();
+    this.renderDayPlan();
+    this.renderErrors();
+    this.renderRumaiz();
+    this.renderScores();
+    this.renderTimeline();
+    this.restoreState();
+    this.updateUI();
+    this.startCountdown();
+    this.startLastSavedChecker();
+    // Open today's day card by default
+    const today = DateEngine.getTodayDayNumber();
+    this.expandDay(today, true);
+  },
+
+  /* ===== TAB SYSTEM ===== */
+  switchTab(tabId) {
+    // Handle "more" button on mobile — cycle to errors
+    if (tabId === 'more') {
+      // Show a simple submenu cycle
+      const moreTabs = ['errors', 'rumaiz', 'scores', 'week', 'tools'];
+      const current = document.querySelector('.nav-btn.active');
+      const currentTab = current ? current.dataset.tab : '';
+      const idx = moreTabs.indexOf(currentTab);
+      tabId = moreTabs[(idx + 1) % moreTabs.length];
+    }
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tabId);
+    if (panel) panel.classList.add('active');
+    document.querySelectorAll('[data-tab="' + tabId + '"]').forEach(b => b.classList.add('active'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Refresh timeline if today tab
+    if (tabId === 'today') this.renderTimeline();
+    // Draw chart if scores tab
+    if (tabId === 'scores') this.drawScoreChart();
+  },
+
+  /* ===== DAY PLAN ===== */
+  renderDayPlan() {
+    const container = document.getElementById('day-plan-container');
+    const today = DateEngine.getTodayDayNumber();
+    let html = '';
+    let currentPhase = 0;
+    const phaseNames = {
+      1: '🔍 PHASE 1 — Diagnose + Mine (Days 43–24)',
+      2: '⚡ PHASE 2 — Destroy + Automate (Days 23–9)',
+      3: '🎯 PHASE 3 — Simulate + Align (Days 8–1)'
+    };
+    DAY_DATA.forEach(day => {
+      if (day.phase !== currentPhase) {
+        currentPhase = day.phase;
+        html += `<div class="day-section"><div class="day-hdr d${currentPhase}">${phaseNames[currentPhase]}</div>`;
+      } else {
+        // Close previous section if needed - but we group by phase
+      }
+      html += this.renderDayCard(day, today);
+      // Check if next day is different phase
+      const nextDay = DAY_DATA.find(d => d.n === day.n - 1);
+      if (!nextDay || nextDay.phase !== currentPhase) {
+        html += '</div>'; // close day-section
+      }
+    });
+    container.innerHTML = html;
+    this.bindDayCardEvents();
+  },
+
+  renderDayCard(day, today) {
+    const isToday = day.n === today;
+    const isDone = Storage.get('done').includes(day.n);
+    const phaseClass = 'd' + day.phase;
+    let html = `<div class="day-card${isToday ? ' today' : ''}${isDone ? ' done' : ''}" id="dc-${day.n}" data-day="${day.n}" data-search="${(day.title + ' ' + day.sub).toLowerCase()}">
+      <div class="dc-hdr" data-toggle="${day.n}">
+        <div class="dc-num ${phaseClass}">${day.n}</div>
+        <div class="dc-info"><h4>${day.title}</h4><p>${day.sub}</p></div>
+        <div class="dc-acts">
+          <button class="mark-btn${isDone ? ' done' : ''}" data-mark="${day.n}">${isDone ? '✓' : 'Done'}</button>
+          <span class="arr">▼</span>
+        </div>
+      </div>
+      <div class="dc-body" id="db-${day.n}">
+        <div class="dc-body-inner">
+          <div class="mvd"><h5>✅ Minimum Viable Day (Do these 3 = streak alive)</h5>`;
+    day.mvd.forEach((m, i) => {
+      const id = `${day.n}-m${i+1}`;
+      const checked = Storage.get('chk')[id] ? 'checked' : '';
+      html += `<div class="titem"><input type="checkbox" class="tchk" data-chk="${id}" id="${id}" ${checked}><label for="${id}">${m.tag ? `<span class="tag ${m.tag}">${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}</span>` : ''}${m.text}</label></div>`;
+    });
+    html += `</div>`;
+    day.blocks.forEach(block => {
+      html += `<div class="tblock"><h5>${block.title}</h5>`;
+      block.items.forEach((item, i) => {
+        const id = `${day.n}-${block.title.charCodeAt(0)}-${i}`;
+        const checked = Storage.get('chk')[id] ? 'checked' : '';
+        html += `<div class="titem"><input type="checkbox" class="tchk" data-chk="${id}" id="${id}" ${checked}><label for="${id}">${item.tag ? `<span class="tag ${item.tag}">${item.tag === 'tm' ? 'MATHS' : item.tag === 'tp' ? 'PHYSICS' : 'CHEM'}</span>` : ''}${item.text}</label></div>`;
+      });
+      html += `</div>`;
+    });
+    // Custom tasks for this day
+    html += `<div class="custom-tasks" id="ct-${day.n}">${this.renderCustomTasks(day.n)}</div>
+      <div class="ct-add">
+        <input type="text" placeholder="Add custom task for Day ${day.n}..." data-ct-input="${day.n}">
+        <button data-ct-add="${day.n}">+ Add</button>
+      </div>`;
+    html += `</div></div></div>`;
+    return html;
+  },
+
+  renderCustomTasks(dayNum) {
+    const tasks = Storage.get('customTasks')[dayNum] || [];
+    if (!tasks.length) return '';
+    return tasks.map((t, i) => `
+      <div class="titem ct-item">
+        <input type="checkbox" class="tchk" data-ct-chk="${dayNum}-${i}" ${t.done ? 'checked' : ''}>
+        <span class="ct-badge">CUSTOM</span>
+        <label style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--dm)' : ''}">${this.escapeHtml(t.text)}</label>
+        <button class="ct-del" data-ct-del="${dayNum}-${i}">✕</button>
+      </div>
+    `).join('');
+  },
+
+  bindDayCardEvents() {
+    // Toggle day body
+    document.querySelectorAll('[data-toggle]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.mark-btn')) return;
+        const dayNum = parseInt(el.dataset.toggle);
+        this.toggleDay(dayNum);
+      });
+    });
+    // Mark done
+    document.querySelectorAll('[data-mark]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.markDone(parseInt(btn.dataset.mark));
+      });
+    });
+    // Task checkboxes
+    document.querySelectorAll('[data-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        Storage.get('chk')[chk.dataset.chk] = chk.checked;
+        Storage.save();
+        const item = chk.closest('.titem');
+        if (item) item.classList.toggle('checked', chk.checked);
+        this.updateUI();
+      });
+      // Set initial checked class
+      if (chk.checked) {
+        const item = chk.closest('.titem');
+        if (item) item.classList.add('checked');
+      }
+    });
+    // Custom task add
+    document.querySelectorAll('[data-ct-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dayNum = parseInt(btn.dataset.ctAdd);
+        const input = document.querySelector(`[data-ct-input="${dayNum}"]`);
+        const text = input.value.trim();
+        if (!text) return;
+        const tasks = Storage.get('customTasks');
+        if (!tasks[dayNum]) tasks[dayNum] = [];
+        tasks[dayNum].push({ text, done: false });
+        Storage.set('customTasks', tasks);
+        Storage.save();
+        input.value = '';
+        this.refreshDayCard(dayNum);
+        this.updateUI();
+        this.showToast('Custom task added!', 'success');
+      });
+    });
+    // Custom task input enter key
+    document.querySelectorAll('[data-ct-input]').forEach(input => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const dayNum = parseInt(input.dataset.ctInput);
+          const btn = document.querySelector(`[data-ct-add="${dayNum}"]`);
+          btn.click();
+        }
+      });
+    });
+    // Custom task checkbox
+    document.querySelectorAll('[data-ct-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const [dayNum, idx] = chk.dataset.ctChk.split('-').map(Number);
+        const tasks = Storage.get('customTasks');
+        if (tasks[dayNum] && tasks[dayNum][idx]) {
+          tasks[dayNum][idx].done = chk.checked;
+          Storage.set('customTasks', tasks);
+          Storage.save();
+        }
+        this.refreshDayCard(dayNum);
+        this.updateUI();
+      });
+    });
+    // Custom task delete
+    document.querySelectorAll('[data-ct-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [dayNum, idx] = btn.dataset.ctDel.split('-').map(Number);
+        const tasks = Storage.get('customTasks');
+        if (tasks[dayNum]) {
+          tasks[dayNum].splice(idx, 1);
+          if (tasks[dayNum].length === 0) delete tasks[dayNum];
+          Storage.set('customTasks', tasks);
+          Storage.save();
+        }
+        this.refreshDayCard(dayNum);
+        this.updateUI();
+      });
+    });
+  },
+
+  refreshDayCard(dayNum) {
+    const ctDiv = document.getElementById('ct-' + dayNum);
+    if (ctDiv) ctDiv.innerHTML = this.renderCustomTasks(dayNum);
+    // Rebind events for this card's custom tasks
+    const card = document.getElementById('dc-' + dayNum);
+    if (card) {
+      card.querySelectorAll('[data-ct-chk]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const [dn, idx] = chk.dataset.ctChk.split('-').map(Number);
+          const tasks = Storage.get('customTasks');
+          if (tasks[dn] && tasks[dn][idx]) {
+            tasks[dn][idx].done = chk.checked;
+            Storage.set('customTasks', tasks);
+            Storage.save();
+          }
+          this.refreshDayCard(dn);
+          this.updateUI();
+        });
+      });
+      card.querySelectorAll('[data-ct-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [dn, idx] = btn.dataset.ctDel.split('-').map(Number);
+          const tasks = Storage.get('customTasks');
+          if (tasks[dn]) {
+            tasks[dn].splice(idx, 1);
+            if (tasks[dn].length === 0) delete tasks[dn];
+            Storage.set('customTasks', tasks);
+            Storage.save();
+          }
+          this.refreshDayCard(dn);
+          this.updateUI();
+        });
+      });
+    }
+  },
+
+  toggleDay(dayNum) {
+    const card = document.getElementById('dc-' + dayNum);
+    if (!card) return;
+    const isOpen = card.classList.contains('open');
+    // Accordion: close all others
+    document.querySelectorAll('.day-card.open').forEach(c => {
+      if (c !== card) c.classList.remove('open');
+    });
+    card.classList.toggle('open', !isOpen);
+    this.expandedDay = !isOpen ? dayNum : null;
+  },
+
+  expandDay(dayNum, scroll) {
+    const card = document.getElementById('dc-' + dayNum);
+    if (!card) return;
+    document.querySelectorAll('.day-card.open').forEach(c => c.classList.remove('open'));
+    card.classList.add('open');
+    this.expandedDay = dayNum;
+    if (scroll) {
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+  },
+
+  markDone(dayNum) {
+    const card = document.getElementById('dc-' + dayNum);
+    const btn = card.querySelector(`[data-mark="${dayNum}"]`);
+    const done = Storage.get('done');
+    if (done.includes(dayNum)) {
+      Storage.set('done', done.filter(x => x !== dayNum));
+      card.classList.remove('done');
+      btn.textContent = 'Done';
+      btn.classList.remove('done');
+    } else {
+      done.push(dayNum);
+      Storage.set('done', done);
+      card.classList.add('done');
+      btn.textContent = '✓';
+      btn.classList.add('done');
+      this.updateStreak();
+      this.showToast(`Day ${dayNum} completed! 🔥`, 'success');
+    }
+    Storage.save();
+    this.updateUI();
+  },
+
+  updateStreak() {
+    const today = new Date().toDateString();
+    const lastDate = Storage.get('lastStreakDate');
+    if (lastDate === today) return;
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    const currentStreak = Storage.get('streak') || 0;
+    Storage.set('streak', lastDate === yesterday ? currentStreak + 1 : 1);
+    Storage.set('lastStreakDate', today);
+  },
+
+  /* ===== CUSTOM TASKS ROLL-OVER ===== */
+  rollOverCustomTasks() {
+    const today = DateEngine.getTodayDayNumber();
+    const tasks = Storage.get('customTasks');
+    let changed = false;
+    Object.keys(tasks).forEach(dayStr => {
+      const dayNum = parseInt(dayStr);
+      if (dayNum < today && dayNum > 0) {
+        // Move unchecked tasks to today
+        const unchecked = (tasks[dayNum] || []).filter(t => !t.done);
+        if (unchecked.length > 0) {
+          if (!tasks[today]) tasks[today] = [];
+          tasks[today].push(...unchecked);
+          // Keep only checked on original day (archive)
+          tasks[dayNum] = tasks[dayNum].filter(t => t.done);
+          if (tasks[dayNum].length === 0) delete tasks[dayNum];
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      Storage.set('customTasks', tasks);
+      Storage.save();
+    }
+  },
+
+  /* ===== TIMELINE (Today panel) ===== */
+  renderTimeline() {
+    const container = document.getElementById('timeline-container');
+    if (!container) return;
+    const today = DateEngine.getTodayDayNumber();
+    const dayData = DAY_DATA.find(d => d.n === today);
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+
+    const blocks = [
+      { start: 7*60, end: 8*60+30, name: 'Morning Blade', icon: '🌅', desc: 'Maths focus block' },
+      { start: 9*60, end: 10*60+30, name: 'Siva Sir', icon: '📚', desc: 'Chemistry class + recall' },
+      { start: 11*60, end: 13*60, name: 'Architect', icon: '🔬', desc: 'Physics/Chem practice' },
+      { start: 14*60+30, end: 16*60+30, name: 'Simulator', icon: '⚡', desc: 'MCQ / Paper practice' },
+      { start: 18*60, end: 20*60, name: 'Naveen Sir', icon: '🎓', desc: 'Physics class (Mon/Fri)' },
+      { start: 21*60, end: 22*60+30, name: 'Night Owl', icon: '🦉', desc: 'Rumaiz + Error log' }
+    ];
+
+    let html = '';
+    blocks.forEach((b, i) => {
+      const blockId = `tb-${today}-${i}`;
+      const isUserDone = Storage.get('chk')[blockId] ? true : false;
+      const isNow = minutes >= b.start && minutes < b.end;
+
+      let status = '';
+      let statusText = '';
+      if (isUserDone) { status = 'done'; statusText = '✓ DONE'; }
+      else if (isNow) { status = 'now'; statusText = '● NOW'; }
+
+      const timeStr = `${Math.floor(b.start/60)}:${(b.start%60).toString().padStart(2,'0')} – ${Math.floor(b.end/60)}:${(b.end%60).toString().padStart(2,'0')}`;
+      html += `<div class="tl-time${isNow && !isUserDone ? ' tl-time-now' : ''}${isUserDone ? ' tl-time-done' : ''}">
+        <div class="tl-clock">${timeStr}</div>
+        <div class="tl-block">
+          <h4>
+            <input type="checkbox" class="tchk tl-chk" data-tb-chk="${blockId}" id="${blockId}"${isUserDone ? ' checked' : ''}>
+            <label for="${blockId}" class="tl-label">${b.icon} ${b.name}</label>
+            ${status ? `<span class="tl-status ${status}">${statusText}</span>` : ''}
+          </h4>
+          <p>${b.desc}</p>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+
+    // Bind block checkbox events
+    container.querySelectorAll('[data-tb-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        Storage.get('chk')[chk.dataset.tbChk] = chk.checked;
+        Storage.save();
+        // Update this block's UI inline (no full re-render to preserve other state)
+        const tlTime = chk.closest('.tl-time');
+        if (tlTime) {
+          const isUserDone = chk.checked;
+          // Determine if this block is currently active by reading the clock text
+          // (avoid re-computing time here — use the class set during render)
+          const wasNow = tlTime.classList.contains('tl-time-now') || tlTime.querySelector('.tl-status.now') !== null;
+          const label = tlTime.querySelector('.tl-label');
+          const existingBadge = tlTime.querySelector('.tl-status');
+          // Toggle done class
+          tlTime.classList.toggle('tl-time-done', isUserDone);
+          tlTime.classList.toggle('tl-time-now', wasNow && !isUserDone);
+          // Line-through label
+          if (label) label.style.textDecoration = isUserDone ? 'line-through' : 'none';
+          // Update badge
+          if (isUserDone) {
+            if (existingBadge) {
+              existingBadge.className = 'tl-status done';
+              existingBadge.textContent = '✓ DONE';
+            } else {
+              const h4 = tlTime.querySelector('h4');
+              if (h4) {
+                const span = document.createElement('span');
+                span.className = 'tl-status done';
+                span.textContent = '✓ DONE';
+                h4.appendChild(span);
+              }
+            }
+          } else if (wasNow) {
+            if (existingBadge) {
+              existingBadge.className = 'tl-status now';
+              existingBadge.textContent = '● NOW';
+            }
+          } else if (existingBadge) {
+            existingBadge.remove();
+          }
+        }
+        this.updateUI();
+      });
+    });
+
+    // Update today's header
+    document.getElementById('today-day-title').textContent = dayData ? dayData.title : `Day ${today}`;
+    document.getElementById('today-date-display').textContent = DateEngine.formatDate(now);
+    document.getElementById('today-focus-text').textContent = dayData ? dayData.sub : '';
+
+    // Render today's MVD
+    const mvdContainer = document.getElementById('today-mvd-container');
+    if (dayData && dayData.mvd.length) {
+      mvdContainer.innerHTML = dayData.mvd.map((m, i) => {
+        const id = `${today}-m${i+1}`;
+        const checked = Storage.get('chk')[id] ? 'checked' : '';
+        return `<div class="titem"><input type="checkbox" class="tchk" data-chk="${id}" id="today-${id}" ${checked}><label for="today-${id}">${m.tag ? `<span class="tag ${m.tag}">${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}</span>` : ''}${m.text}</label></div>`;
+      }).join('');
+      // Bind events
+      mvdContainer.querySelectorAll('[data-chk]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          Storage.get('chk')[chk.dataset.chk] = chk.checked;
+          Storage.save();
+          const item = chk.closest('.titem');
+          if (item) item.classList.toggle('checked', chk.checked);
+          this.updateUI();
+        });
+        if (chk.checked) {
+          const item = chk.closest('.titem');
+          if (item) item.classList.add('checked');
+        }
+      });
+    } else {
+      mvdContainer.innerHTML = '<p style="color:var(--dm);font-size:.82rem">No MVD tasks defined for today.</p>';
+    }
+
+    // Render today's custom tasks
+    this.renderTodayCustomTasks();
+  },
+
+  renderTodayCustomTasks() {
+    const container = document.getElementById('today-custom-container');
+    const today = DateEngine.getTodayDayNumber();
+    const tasks = Storage.get('customTasks')[today] || [];
+    if (!tasks.length) {
+      container.innerHTML = '<p style="color:var(--dm);font-size:.82rem;margin-bottom:8px">No custom tasks yet. Add one below.</p>';
+      return;
+    }
+    container.innerHTML = tasks.map((t, i) => `
+      <div class="titem ct-item">
+        <input type="checkbox" class="tchk" data-today-ct-chk="${i}" ${t.done ? 'checked' : ''}>
+        <span class="ct-badge">CUSTOM</span>
+        <label style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--dm)' : ''}">${this.escapeHtml(t.text)}</label>
+        <button class="ct-del" data-today-ct-del="${i}">✕</button>
+      </div>
+    `).join('');
+    container.querySelectorAll('[data-today-ct-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const idx = parseInt(chk.dataset.todayCtChk);
+        const tasks = Storage.get('customTasks');
+        if (tasks[today] && tasks[today][idx]) {
+          tasks[today][idx].done = chk.checked;
+          Storage.set('customTasks', tasks);
+          Storage.save();
+        }
+        this.renderTodayCustomTasks();
+        this.refreshDayCard(today);
+        this.updateUI();
+      });
+    });
+    container.querySelectorAll('[data-today-ct-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.todayCtDel);
+        const tasks = Storage.get('customTasks');
+        if (tasks[today]) {
+          tasks[today].splice(idx, 1);
+          if (tasks[today].length === 0) delete tasks[today];
+          Storage.set('customTasks', tasks);
+          Storage.save();
+        }
+        this.renderTodayCustomTasks();
+        this.refreshDayCard(today);
+        this.updateUI();
+      });
+    });
+  },
+
+  /* ===== ERRORS ===== */
+  addError() {
+    const sub = document.getElementById('er-sub').value;
+    const con = document.getElementById('er-con').value.trim();
+    if (!con) { this.showToast('Enter a concept/topic.', 'error'); return; }
+    const e = {
+      id: Date.now(),
+      sub, con,
+      q: document.getElementById('er-q').value.trim(),
+      step: document.getElementById('er-step').value.trim(),
+      fix: document.getElementById('er-fix').value.trim(),
+      date: new Date().toLocaleDateString(),
+      dayNum: DateEngine.getTodayDayNumber(),
+      reattempt: false
+    };
+    const errs = Storage.get('errs');
+    errs.unshift(e);
+    Storage.set('errs', errs);
+    Storage.save();
+    ['er-con', 'er-q', 'er-step', 'er-fix'].forEach(x => document.getElementById(x).value = '');
+    this.renderErrors();
+    this.updateUI();
+    this.showToast('Error logged! Hunt it down. 🎯', 'success');
+  },
+
+  renderErrors() {
+    const c = document.getElementById('err-list');
+    let errs = Storage.get('errs');
+    if (this.errFilter === 'reattempt') errs = errs.filter(e => e.reattempt);
+    else if (this.errFilter !== 'all') errs = errs.filter(e => e.sub === this.errFilter);
+
+    if (!errs.length) {
+      c.innerHTML = '<p style="color:var(--dm);text-align:center;padding:20px;font-size:.82rem">No errors logged. Start mining past papers!</p>';
+      return;
+    }
+    c.innerHTML = errs.map(e => `<div class="err-entry" style="border-left-color:${e.reattempt ? 'var(--ac4)' : 'var(--ac3)'}">
+      <div class="es">${e.sub} · ${e.date}${e.dayNum ? ' · Day ' + e.dayNum : ''}${e.reattempt ? ' · 🔄 RE-ATTEMPT' : ''}</div>
+      <div class="ec">${this.escapeHtml(e.con)}</div>
+      ${e.q ? `<div style="margin:4px 0;color:var(--tx2)">Q: ${this.escapeHtml(e.q)}</div>` : ''}
+      ${e.step ? `<div class="ef">Failed at: ${this.escapeHtml(e.step)}</div>` : ''}
+      ${e.fix ? `<div class="efx">Fix: ${this.escapeHtml(e.fix)}</div>` : ''}
+      <div class="actions">
+        <button class="reattempt${e.reattempt ? ' active' : ''}" data-er-reattempt="${e.id}">${e.reattempt ? '✓ Re-attempt done' : '🔄 Flag for re-attempt'}</button>
+        <button class="del" data-er-del="${e.id}">✕ Delete</button>
+      </div>
+    </div>`).join('');
+
+    c.querySelectorAll('[data-er-reattempt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.erReattempt);
+        const errs = Storage.get('errs');
+        const e = errs.find(x => x.id === id);
+        if (e) e.reattempt = !e.reattempt;
+        Storage.set('errs', errs);
+        Storage.save();
+        this.renderErrors();
+      });
+    });
+    c.querySelectorAll('[data-er-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.erDel);
+        Storage.set('errs', Storage.get('errs').filter(e => e.id !== id));
+        Storage.save();
+        this.renderErrors();
+        this.updateUI();
+      });
+    });
+  },
+
+  /* ===== RUMAIZ ===== */
+  renderRumaiz() {
+    const c = document.getElementById('rum-list');
+    const rum = Storage.get('rum');
+    const rem = RUMAIZ_CLASSES.filter(r => !rum[r.id]).length;
+    document.getElementById('rum-remain').textContent = rem;
+    document.getElementById('rum-time').textContent = `~${rem} hours of content remaining`;
+    c.innerHTML = RUMAIZ_CLASSES.map(r => `<div class="rum-item">
+      <input type="checkbox" ${rum[r.id] ? 'checked' : ''} data-rum="${r.id}">
+      <span class="${rum[r.id] ? 'done-text' : ''}">${r.name}</span>
+    </div>`).join('');
+    c.querySelectorAll('[data-rum]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const rum = Storage.get('rum');
+        rum[chk.dataset.rum] = chk.checked;
+        Storage.set('rum', rum);
+        Storage.save();
+        this.renderRumaiz();
+        this.updateUI();
+      });
+    });
+  },
+
+  /* ===== SCORES ===== */
+  addScore() {
+    const sub = document.getElementById('sc-sub').value;
+    const yr = document.getElementById('sc-year').value.trim();
+    const sc = document.getElementById('sc-score').value.trim();
+    if (!sc) { this.showToast('Enter a score.', 'error'); return; }
+    const scores = Storage.get('scores');
+    scores.unshift({ sub, yr, sc, date: new Date().toLocaleDateString(), dayNum: DateEngine.getTodayDayNumber() });
+    Storage.set('scores', scores);
+    Storage.save();
+    this.renderScores();
+    this.updateUI();
+    ['sc-year', 'sc-score'].forEach(x => document.getElementById(x).value = '');
+    this.showToast('Score logged! 📊', 'success');
+  },
+
+  renderScores() {
+    const c = document.getElementById('score-body');
+    const scores = Storage.get('scores');
+    c.innerHTML = scores.map(s => `<tr><td>${s.date}</td><td>${s.sub}</td><td>${s.yr || '—'}</td><td style="font-weight:700;color:var(--ac)">${this.escapeHtml(s.sc)}</td></tr>`).join('');
+  },
+
+  drawScoreChart() {
+    const canvas = document.getElementById('score-chart-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const scores = Storage.get('scores');
+    // Prepare data: group by subject, extract numeric percentage
+    const subjects = { Maths: [], Physics: [], Chemistry: [] };
+    scores.forEach(s => {
+      const pct = this.parseScore(s.sc);
+      if (pct !== null) {
+        subjects[s.sub].push({ date: s.date, pct });
+      }
+    });
+
+    // Resize canvas for retina
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * 2;
+    canvas.height = 240 * 2;
+    ctx.scale(2, 2);
+    const W = rect.width, H = 240;
+
+    // Clear
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = (H - 40) * i / 4 + 20;
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(W - 10, y);
+      ctx.stroke();
+    }
+
+    // Labels (0%, 25%, 50%, 75%, 100%)
+    ctx.fillStyle = '#6b6b8a';
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const y = (H - 40) * i / 4 + 24;
+      ctx.fillText((100 - i * 25) + '%', 35, y);
+    }
+
+    // Draw lines for each subject
+    const colors = { Maths: '#6366f1', Physics: '#14b8a6', Chemistry: '#ec4899' };
+    const maxPoints = Math.max(subjects.Maths.length, subjects.Physics.length, subjects.Chemistry.length, 1);
+
+    Object.entries(subjects).forEach(([sub, data]) => {
+      if (data.length === 0) return;
+      ctx.strokeStyle = colors[sub];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = 40 + (W - 50) * (i / Math.max(maxPoints - 1, 1));
+        const y = 20 + (H - 40) * (1 - d.pct / 100);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      // Draw points
+      ctx.fillStyle = colors[sub];
+      data.forEach((d, i) => {
+        const x = 40 + (W - 50) * (i / Math.max(maxPoints - 1, 1));
+        const y = 20 + (H - 40) * (1 - d.pct / 100);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    // Legend
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    let lx = 50;
+    Object.entries({ Maths: '📐 Maths', Physics: '⚛️ Physics', Chemistry: '🧪 Chemistry' }).forEach(([sub, label]) => {
+      ctx.fillStyle = colors[sub];
+      ctx.fillRect(lx, 8, 12, 12);
+      ctx.fillStyle = '#c0c0d8';
+      ctx.fillText(label, lx + 16, 18);
+      lx += 100;
+    });
+
+    // If no data
+    if (maxPoints === 1 && subjects.Maths.length === 0 && subjects.Physics.length === 0 && subjects.Chemistry.length === 0) {
+      ctx.fillStyle = '#6b6b8a';
+      ctx.font = '13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Log scores to see your progress chart', W / 2, H / 2);
+    }
+  },
+
+  parseScore(sc) {
+    // Try to extract percentage from strings like "65%", "38/50", "75"
+    sc = sc.trim();
+    if (sc.includes('%')) {
+      const n = parseFloat(sc);
+      return isNaN(n) ? null : n;
+    }
+    if (sc.includes('/')) {
+      const [num, den] = sc.split('/').map(s => parseFloat(s.trim()));
+      if (!isNaN(num) && !isNaN(den) && den > 0) return (num / den) * 100;
+    }
+    const n = parseFloat(sc);
+    return isNaN(n) ? null : (n > 1 ? n : n * 100);
+  },
+
+  /* ===== TIMER ===== */
+  startTimer() {
+    if (this.timerRunning) return;
+    this.timerRunning = true;
+    document.getElementById('timer-start').style.display = 'none';
+    document.getElementById('timer-pause').style.display = 'inline-block';
+    document.getElementById('timer-display').classList.add('running');
+    this.timerInterval = setInterval(() => {
+      this.timerSeconds--;
+      this.updateTimerDisplay();
+      if (this.timerSeconds <= 0) {
+        this.timerComplete();
+      }
+    }, 1000);
+  },
+
+  pauseTimer() {
+    this.timerRunning = false;
+    clearInterval(this.timerInterval);
+    document.getElementById('timer-start').style.display = 'inline-block';
+    document.getElementById('timer-pause').style.display = 'none';
+    document.getElementById('timer-display').classList.remove('running');
+  },
+
+  resetTimer() {
+    this.pauseTimer();
+    this.timerSeconds = this.timerPreset * 60;
+    this.updateTimerDisplay();
+  },
+
+  setTimer(min) {
+    this.pauseTimer();
+    this.timerPreset = min;
+    this.timerSeconds = min * 60;
+    this.updateTimerDisplay();
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-preset="${min}"]`).classList.add('active');
+  },
+
+  updateTimerDisplay() {
+    const m = Math.floor(this.timerSeconds / 60);
+    const s = this.timerSeconds % 60;
+    document.getElementById('timer-display').textContent =
+      `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  },
+
+  timerComplete() {
+    this.pauseTimer();
+    this.playChime();
+    this.showCelebration();
+    // Log focus session
+    const today = new Date().toDateString();
+    const focus = Storage.get('focus');
+    if (focus.date !== today) {
+      focus.count = 0;
+      focus.time = 0;
+      focus.date = today;
+    }
+    focus.count++;
+    focus.time += this.timerPreset;
+    focus.totalSessions = (focus.totalSessions || 0) + 1;
+    Storage.set('focus', focus);
+    Storage.save();
+    this.updateFocusStats();
+    this.updateUI();
+    this.timerSeconds = this.timerPreset * 60;
+    this.updateTimerDisplay();
+  },
+
+  playChime() {
+    try {
+      if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = this.audioCtx;
+      // Play a pleasant chord progression
+      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.1);
+        gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + i * 0.1 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 1.5);
+        osc.start(ctx.currentTime + i * 0.1);
+        osc.stop(ctx.currentTime + i * 0.1 + 1.5);
+      });
+    } catch(e) { /* audio not supported */ }
+  },
+
+  showCelebration() {
+    const overlay = document.getElementById('celebration');
+    overlay.classList.add('show');
+    // Generate confetti
+    const container = document.getElementById('confetti-container');
+    container.innerHTML = '';
+    const colors = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6'];
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDelay = Math.random() * 3 + 's';
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      container.appendChild(c);
+    }
+  },
+
+  updateFocusStats() {
+    const today = new Date().toDateString();
+    const focus = Storage.get('focus');
+    if (focus.date !== today) {
+      focus.count = 0;
+      focus.time = 0;
+      focus.date = today;
+      Storage.set('focus', focus);
+      Storage.save();
+    }
+    document.getElementById('focus-count').textContent = focus.count || 0;
+    document.getElementById('focus-time').textContent = (focus.time || 0) + 'm';
+    document.getElementById('focus-total-sessions').textContent = focus.totalSessions || 0;
+  },
+
+  /* ===== COUNTDOWN ===== */
+  startCountdown() {
+    const update = () => {
+      const cd = DateEngine.getCountdown();
+      const el = document.getElementById('cd-time');
+      if (el) {
+        el.textContent = `${cd.days}d ${cd.hours.toString().padStart(2,'0')}:${cd.minutes.toString().padStart(2,'0')}:${cd.seconds.toString().padStart(2,'0')}`;
+      }
+    };
+    update();
+    setInterval(update, 1000);
+  },
+
+  /* ===== LAST SAVED CHECKER ===== */
+  startLastSavedChecker() {
+    const update = () => {
+      const el = document.getElementById('last-saved');
+      if (!el) return;
+      const last = Storage.lastSaved;
+      if (!last) {
+        el.innerHTML = '<span class="ls-dot"></span><span>Never saved</span>';
+        return;
+      }
+      const diff = Date.now() - new Date(last).getTime();
+      const mins = Math.floor(diff / 60000);
+      const hours = Math.floor(mins / 60);
+      let text;
+      if (mins < 1) text = 'Just now';
+      else if (mins < 60) text = `${mins} min ago`;
+      else if (hours < 24) text = `${hours} hr ago`;
+      else text = `${Math.floor(hours/24)} days ago`;
+      el.innerHTML = `<span class="ls-dot" style="background:${hours > 24 ? 'var(--ac5)' : 'var(--ac4)'}"></span><span>Last saved: ${text}</span>`;
+      // Pulse export button if > 24h
+      const exportBtn = document.getElementById('export-btn');
+      if (exportBtn) exportBtn.classList.toggle('pulse', hours > 24);
+    };
+    update();
+    setInterval(update, 60000);
+  },
+
+  /* ===== STREAK CALENDAR ===== */
+  renderStreakCal() {
+    const cal = document.getElementById('streak-cal');
+    if (!cal) return;
+    const today = new Date();
+    const startDate = DateEngine.startDate;
+    const examDate = DateEngine.examDate;
+    const done = Storage.get('done');
+    const todayDay = DateEngine.getTodayDayNumber();
+
+    let html = '';
+    // Show 45 days: from start date to exam
+    for (let i = 0; i < 45; i++) {
+      const d = new Date(startDate);
+      d.setDate(d.getDate() + i);
+      const dayNum = 43 - i;
+      const isDone = dayNum >= todayDay && done.includes(dayNum);
+      const isToday = d.toDateString() === today.toDateString();
+      const isFuture = d > today;
+      const isPast = d < today && dayNum < todayDay;
+      const isMissed = isPast && !done.includes(dayNum) && dayNum >= 1;
+      let cls = 'streak-day';
+      if (isDone) cls += ' done';
+      if (isToday) cls += ' today';
+      if (isFuture) cls += ' future';
+      if (isMissed) cls += ' missed';
+      html += `<div class="${cls}"><div class="tip">Day ${dayNum} · ${d.toLocaleDateString()}</div></div>`;
+    }
+    cal.innerHTML = html;
+  },
+
+  /* ===== NEXT STEP ===== */
+  updateNextStep() {
+    const done = Storage.get('done').length;
+    const nextDay = DateEngine.getTodayDayNumber();
+    const title = document.getElementById('ns-title');
+    const action = document.getElementById('ns-action');
+    const detail = document.getElementById('ns-detail');
+
+    if (done >= 43) {
+      title.textContent = '🏆 You completed all 43 days!';
+      action.textContent = 'You are ready. Trust the process.';
+      detail.textContent = '';
+      return;
+    }
+
+    const phase = DateEngine.getPhase(nextDay);
+    const dayData = DAY_DATA.find(d => d.n === nextDay);
+
+    if (dayData) {
+      title.textContent = dayData.title;
+      if (nextDay === 43) {
+        action.textContent = 'Open ANY recent Maths Paper I. Attempt 5 questions blind.';
+        detail.textContent = 'No notes. No fear. This is your baseline. Score everything and build your Gap Map.';
+      } else if (phase === 1) {
+        action.textContent = 'Open the Day Plan tab. Find your MVD.';
+        detail.textContent = dayData.sub;
+      } else if (phase === 2) {
+        action.textContent = 'Re-attempt flagged errors. Speed drills.';
+        detail.textContent = dayData.sub;
+      } else {
+        action.textContent = 'Full 3-hour paper under exam conditions.';
+        detail.textContent = dayData.sub;
+      }
+    } else {
+      title.textContent = `🎯 Day ${nextDay}`;
+      action.textContent = 'Check the Day Plan tab.';
+      detail.textContent = '';
+    }
+  },
+
+  /* ===== UI UPDATE ===== */
+  updateUI() {
+    const total = 43;
+    const done = Storage.get('done').length;
+    const todayDay = DateEngine.getTodayDayNumber();
+    const left = Math.max(0, todayDay);
+    const phase = DateEngine.getPhase(todayDay);
+
+    document.getElementById('t-days').textContent = left;
+    document.getElementById('t-done').textContent = done;
+    document.getElementById('t-streak').textContent = Storage.get('streak') || 0;
+    document.getElementById('t-phase').textContent = phase;
+
+    // Score-based progress bars
+    const scores = Storage.get('scores');
+    const subjPct = { Maths: 0, Physics: 0, Chemistry: 0 };
+    let count = { Maths: 0, Physics: 0, Chemistry: 0 };
+    scores.forEach(s => {
+      const p = this.parseScore(s.sc);
+      if (p !== null) {
+        subjPct[s.sub] = (subjPct[s.sub] * count[s.sub] + p) / (count[s.sub] + 1);
+        count[s.sub]++;
+      }
+    });
+    // If no scores, fall back to day completion percentage
+    const dayPct = Math.round((done / total) * 100);
+    const mPct = count.Maths ? Math.round(subjPct.Maths) : dayPct;
+    const pPct = count.Physics ? Math.round(subjPct.Physics) : dayPct;
+    const cPct = count.Chemistry ? Math.round(subjPct.Chemistry) : dayPct;
+    const oPct = count.Maths || count.Physics || count.Chemistry
+      ? Math.round((subjPct.Maths + subjPct.Physics + subjPct.Chemistry) / 3)
+      : dayPct;
+
+    document.getElementById('mp').textContent = mPct + '%';
+    document.getElementById('mb').style.width = mPct + '%';
+    document.getElementById('pp').textContent = pPct + '%';
+    document.getElementById('pb').style.width = pPct + '%';
+    document.getElementById('cp').textContent = cPct + '%';
+    document.getElementById('cb').style.width = cPct + '%';
+    document.getElementById('op').textContent = oPct + '%';
+    document.getElementById('ob').style.width = oPct + '%';
+
+    document.getElementById('qs-m').textContent = mPct + '%';
+    document.getElementById('qs-p').textContent = pPct + '%';
+    document.getElementById('qs-c').textContent = cPct + '%';
+    document.getElementById('qs-o').textContent = oPct + '%';
+
+    // Phase progress rings
+    this.updatePhaseRings(done, todayDay);
+
+    // Summary
+    document.getElementById('sum-days').textContent = done;
+    const chkCount = Object.keys(Storage.get('chk')).filter(k => Storage.get('chk')[k]).length;
+    document.getElementById('sum-tasks').textContent = chkCount;
+    const customCount = Object.values(Storage.get('customTasks')).reduce((a, t) => a + (t ? t.length : 0), 0);
+    document.getElementById('sum-custom').textContent = customCount;
+    document.getElementById('sum-errors').textContent = Storage.get('errs').length;
+    document.getElementById('sum-scores').textContent = Storage.get('scores').length;
+    document.getElementById('sum-rumaiz').textContent = RUMAIZ_CLASSES.filter(r => Storage.get('rum')[r.id]).length;
+    document.getElementById('sum-streak').textContent = Storage.get('streak') || 0;
+
+    this.updateNextStep();
+    this.renderStreakCal();
+    this.updateFocusStats();
+
+    // Check if fell off (more than 1 day since last streak date)
+    const lastDate = Storage.get('lastStreakDate');
+    if (lastDate) {
+      const last = new Date(lastDate);
+      const diff = Math.floor((new Date() - last) / (1000 * 60 * 60 * 24));
+      const fellOff = document.getElementById('fell-off');
+      if (diff > 1 && Storage.get('streak') > 0) {
+        fellOff.classList.add('show');
+      } else {
+        fellOff.classList.remove('show');
+      }
+    }
+  },
+
+  updatePhaseRings(done, todayDay) {
+    // Phase 1: days 43-24 (20 days)
+    // Phase 2: days 23-9 (15 days)
+    // Phase 3: days 8-1 (8 days)
+    const phases = [
+      { num: 1, start: 24, end: 43, days: 20 },
+      { num: 2, start: 9, end: 23, days: 15 },
+      { num: 3, start: 1, end: 8, days: 8 }
+    ];
+    const doneArr = Storage.get('done');
+    phases.forEach(p => {
+      const phaseDone = doneArr.filter(d => d >= p.start && d <= p.end).length;
+      const pct = Math.round((phaseDone / p.days) * 100);
+      const ring = document.getElementById(`ring-${p.num}`);
+      const pctEl = document.getElementById(`ring-${p.num}-pct`);
+      if (ring) {
+        const circumference = 2 * Math.PI * 42; // = 263.9
+        ring.style.strokeDashoffset = circumference * (1 - pct / 100);
+      }
+      if (pctEl) pctEl.textContent = pct + '%';
+    });
+  },
+
+  /* ===== RESTORE STATE ===== */
+  restoreState() {
+    // Restore ritual checkboxes
+    const rit = Storage.get('rit');
+    ['rit-1', 'rit-2', 'rit-3', 'rit-4'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = !!rit['r' + (i + 1)];
+    });
+    // Restore settings inputs
+    const settings = Storage.get('settings');
+    const examInput = document.getElementById('exam-date-input');
+    if (examInput && settings.examDate) {
+      examInput.value = settings.examDate.slice(0, 16);
+    }
+    const startInput = document.getElementById('start-date-input');
+    if (startInput && settings.startDate) {
+      startInput.value = settings.startDate.slice(0, 16);
+    }
+  },
+
+  /* ===== UTILITIES ===== */
+  escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  },
+
+  showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    clearTimeout(this._toastTimeout);
+    this._toastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
+  },
+
+  /* ===== EXPORT / IMPORT ===== */
+  exportData() {
+    const data = Storage.export();
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'al-war-plan-backup-' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast('Data exported! 📥', 'success');
+  },
+
+  importData(file) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        await Storage.import(e.target.result);
+        this.renderDayPlan();
+        this.renderErrors();
+        this.renderRumaiz();
+        this.renderScores();
+        this.renderTimeline();
+        this.restoreState();
+        this.updateUI();
+        this.showToast('Data imported! 📤', 'success');
+      } catch(err) {
+        this.showToast('Invalid file! ❌', 'error');
+      }
+    };
+    reader.readAsText(file);
+  },
+
+  async resetAll() {
+    if (!confirm('Reset ALL data? This cannot be undone!')) return;
+    await Storage.reset();
+    location.reload();
+  },
+
+  resetDay() {
+    document.getElementById('fell-off').classList.remove('show');
+    Storage.set('streak', 0);
+    Storage.set('lastStreakDate', null);
+    Storage.save();
+    this.updateUI();
+    this.showToast('Reset complete. No guilt. Do the MVD. 💪', 'success');
+  },
+
+  /* ===== DAY SEARCH ===== */
+  searchDays(query) {
+    query = query.toLowerCase().trim();
+    const cards = document.querySelectorAll('.day-card');
+    if (!query) {
+      cards.forEach(c => c.classList.remove('hidden'));
+      return;
+    }
+    cards.forEach(c => {
+      const dayNum = c.dataset.day;
+      const searchText = c.dataset.search;
+      const match = dayNum === query || searchText.includes(query) ||
+        (query.match(/^\d+$/) && parseInt(query) === parseInt(dayNum));
+      c.classList.toggle('hidden', !match);
+    });
+  },
+
+  /* ===== PRINT VIEW ===== */
+  showPrintView() {
+    const today = DateEngine.getTodayDayNumber();
+    const dayData = DAY_DATA.find(d => d.n === today);
+    if (!dayData) return;
+    const printContent = document.getElementById('print-content');
+    let html = `<h1>Day ${dayData.n} — ${dayData.title.replace(/^.*DAY \d+ — /, '')}</h1>`;
+    html += `<p style="color:#666">${DateEngine.formatDate(new Date())}</p>`;
+    html += `<h2>✅ Minimum Viable Day</h2>`;
+    html += `<ul>`;
+    dayData.mvd.forEach(m => {
+      html += `<li>${m.tag ? `[${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${m.text}</li>`;
+    });
+    html += `</ul>`;
+    dayData.blocks.forEach(b => {
+      html += `<h2>${b.title}</h2><ul>`;
+      b.items.forEach(item => {
+        html += `<li>${item.tag ? `[${item.tag === 'tm' ? 'MATHS' : item.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${item.text}</li>`;
+      });
+      html += `</ul>`;
+    });
+    printContent.innerHTML = html;
+    window.print();
+  },
+
+  /* ===== EVENT BINDING ===== */
+  bindEvents() {
+    // Tab navigation (desktop + mobile)
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
+    });
+    // Tab goto buttons (in cards)
+    document.querySelectorAll('[data-tab-goto]').forEach(el => {
+      el.addEventListener('click', () => this.switchTab(el.dataset.tabGoto));
+    });
+    // Quick focus button
+    const qf = document.getElementById('quick-focus');
+    if (qf) qf.addEventListener('click', () => {
+      this.switchTab('timer');
+      setTimeout(() => this.startTimer(), 300);
+    });
+    // Ritual checkboxes
+    ['rit-1', 'rit-2', 'rit-3', 'rit-4'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => {
+        const rit = Storage.get('rit');
+        rit['r' + (i + 1)] = el.checked;
+        Storage.set('rit', rit);
+        Storage.save();
+      });
+    });
+    // Reset day (fell off)
+    const rdb = document.getElementById('reset-day-btn');
+    if (rdb) rdb.addEventListener('click', () => this.resetDay());
+    // Timer controls
+    document.getElementById('timer-start').addEventListener('click', () => this.startTimer());
+    document.getElementById('timer-pause').addEventListener('click', () => this.pauseTimer());
+    document.getElementById('timer-reset').addEventListener('click', () => this.resetTimer());
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => this.setTimer(parseInt(btn.dataset.preset)));
+    });
+    // Error log
+    document.getElementById('er-add').addEventListener('click', () => this.addError());
+    document.querySelectorAll('.err-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.errFilter = btn.dataset.filter;
+        document.querySelectorAll('.err-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.renderErrors();
+      });
+    });
+    // Rumaiz, Scores
+    document.getElementById('sc-add').addEventListener('click', () => this.addScore());
+    // Today custom task add
+    document.getElementById('today-ct-add').addEventListener('click', () => {
+      const input = document.getElementById('today-ct-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const today = DateEngine.getTodayDayNumber();
+      const tasks = Storage.get('customTasks');
+      if (!tasks[today]) tasks[today] = [];
+      tasks[today].push({ text, done: false });
+      Storage.set('customTasks', tasks);
+      Storage.save();
+      input.value = '';
+      this.renderTodayCustomTasks();
+      this.refreshDayCard(today);
+      this.updateUI();
+      this.showToast('Custom task added!', 'success');
+    });
+    document.getElementById('today-ct-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('today-ct-add').click();
+    });
+    // Day search
+    document.getElementById('day-search-input').addEventListener('input', (e) => this.searchDays(e.target.value));
+    document.getElementById('scroll-today-btn').addEventListener('click', () => {
+      const today = DateEngine.getTodayDayNumber();
+      this.expandDay(today, true);
+    });
+    document.getElementById('expand-all-btn').addEventListener('click', () => {
+      document.querySelectorAll('.day-card').forEach(c => c.classList.add('open'));
+    });
+    document.getElementById('collapse-all-btn').addEventListener('click', () => {
+      document.querySelectorAll('.day-card').forEach(c => c.classList.remove('open'));
+    });
+    // Float scroll button
+    document.getElementById('float-scroll-today').addEventListener('click', () => {
+      const today = DateEngine.getTodayDayNumber();
+      this.expandDay(today, true);
+    });
+    // Celebration close
+    document.getElementById('celeb-close').addEventListener('click', () => {
+      document.getElementById('celebration').classList.remove('show');
+    });
+    // Export / Import / Reset
+    document.getElementById('export-btn').addEventListener('click', () => this.exportData());
+    document.getElementById('import-btn').addEventListener('click', () => {
+      document.getElementById('import-file').click();
+    });
+    document.getElementById('import-file').addEventListener('change', (e) => {
+      if (e.target.files[0]) this.importData(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('reset-all-btn').addEventListener('click', () => this.resetAll());
+    // Settings
+    document.getElementById('exam-date-input').addEventListener('change', (e) => {
+      const settings = Storage.get('settings');
+      settings.examDate = e.target.value + ':00';
+      Storage.set('settings', settings);
+      Storage.save();
+      this.renderTimeline();
+      this.updateUI();
+      this.showToast('Exam date updated!', 'success');
+    });
+    document.getElementById('start-date-input').addEventListener('change', (e) => {
+      const settings = Storage.get('settings');
+      settings.startDate = e.target.value + ':00';
+      Storage.set('settings', settings);
+      Storage.save();
+      this.renderDayPlan();
+      this.renderTimeline();
+      this.updateUI();
+      this.showToast('Start date updated!', 'success');
+    });
+    document.getElementById('reset-start-btn').addEventListener('click', async () => {
+      const settings = Storage.get('settings');
+      settings.startDate = new Date().toISOString();
+      Storage.set('settings', settings);
+      await Storage.save();
+      document.getElementById('start-date-input').value = settings.startDate.slice(0, 16);
+      this.renderDayPlan();
+      this.renderTimeline();
+      this.updateUI();
+      this.showToast('Start date reset to now!', 'success');
+    });
+    // Print button
+    const printBtn = document.getElementById('print-today-btn');
+    if (printBtn) printBtn.addEventListener('click', () => this.showPrintView());
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key >= '1' && e.key <= '9') {
+        const tabs = ['dash', 'plan', 'today', 'timer', 'errors', 'rumaiz', 'scores', 'week', 'tools'];
+        const idx = parseInt(e.key) - 1;
+        if (tabs[idx]) this.switchTab(tabs[idx]);
+      }
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (this.timerRunning) this.pauseTimer();
+        else this.startTimer();
+      }
+      if (e.key === 'r' || e.key === 'R') this.resetTimer();
+      if (e.key === 't' || e.key === 'T') {
+        const today = DateEngine.getTodayDayNumber();
+        this.expandDay(today, true);
+      }
+    });
+    // Show float scroll button when on plan tab
+    const observer = new MutationObserver(() => {
+      const planActive = document.getElementById('panel-plan').classList.contains('active');
+      document.getElementById('float-scroll-today').classList.toggle('show', planActive);
+    });
+    observer.observe(document.getElementById('panel-plan'), { attributes: true, attributeFilter: ['class'] });
+  }
+};
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  App.init();
+});
+</script>
+
+</body>
+</html>
