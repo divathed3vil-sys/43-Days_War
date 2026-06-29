@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0a0a0f">
 <meta name="description" content="43-Day A/L War Plan — Combined Maths, Physics, Chemistry exam command center">
 <title>43-Day War Plan — Command Center</title>
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============ DESIGN TOKENS ============ */
 :root{
@@ -29,10 +31,12 @@
   --ease:cubic-bezier(.4,0,.2,1);
   --ease-bounce:cubic-bezier(.34,1.56,.64,1);
   --t-fast:.15s;--t:.25s;--t-slow:.4s;
+  --nav-top:71px;
+  --scroll-offset:140px;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--scroll-offset)}
 body{
   background:var(--bg);color:var(--tx);
   font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
@@ -89,6 +93,11 @@ body::before{
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
 }
 .logo-sub{font-size:.65rem;color:var(--dm);margin-top:-3px;letter-spacing:.3px}
+
+/* Welcome msg in header */
+#welcome-msg{
+  font-size:.85rem;color:var(--ac);margin-right:auto;margin-left:16px;font-weight:600;
+}
 
 .hdr-stats{display:flex;gap:10px;flex-wrap:wrap}
 .hdr-stat{
@@ -558,62 +567,38 @@ body::before{
   font-weight:700;flex-shrink:0;
 }
 
-/* ============ TODAY SCHEDULE ============ */
-.timeline{position:relative;padding-left:0}
-.tl-time{
-  display:grid;grid-template-columns:90px 1fr;
-  gap:16px;padding:14px 0;
-  border-bottom:1px solid rgba(255,255,255,.04);
-  position:relative;transition:var(--t) var(--ease);
+/* ============ DAILY JOURNAL ============ */
+.journal-sidebar{
+  display:flex;flex-direction:column;gap:4px;
+  max-height:70vh;overflow-y:auto;padding-right:8px;
+  min-width:120px;
 }
-.tl-time:last-child{border:none}
-.tl-time-now{
-  background:rgba(99,102,241,.08);
-  border-radius:var(--r);padding:14px;
-  border:1px solid rgba(99,102,241,.2);
+.journal-day-btn{
+  padding:8px 14px;border-radius:var(--r-sm);
+  border:1px solid var(--bd);background:var(--sf);
+  color:var(--tx2);font-size:.78rem;font-weight:600;cursor:pointer;
+  text-align:left;transition:var(--t-fast) var(--ease);
 }
-.tl-time-done{
-  opacity:.65;
+.journal-day-btn:hover{border-color:var(--ac);color:var(--tx)}
+.journal-day-btn.active{background:var(--ac);color:white;border-color:var(--ac)}
+.journal-day-btn.today{border-color:var(--ac4)}
+.journal-editor{
+  flex:1;min-width:250px;display:flex;flex-direction:column;gap:8px;
 }
-.tl-time-done .tl-block{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)}
-.tl-time-done .tl-label{text-decoration:line-through;color:var(--dm)}
-.tl-clock{
-  font-size:.85rem;font-weight:800;color:var(--dm);
-  font-variant-numeric:tabular-nums;
-  text-align:right;padding-top:2px;
+.journal-editor textarea{
+  flex:1;min-height:200px;background:var(--sf2);border:1px solid var(--bd);
+  border-radius:var(--r);padding:14px;color:var(--tx);font-family:inherit;
+  font-size:.82rem;resize:vertical;transition:var(--t) var(--ease);
 }
-.tl-time-now .tl-clock{color:var(--ac)}
-.tl-block{padding:12px 16px;border-radius:var(--r);border:1px solid var(--bd)}
-.tl-time-now .tl-block{background:var(--sf2);border-color:var(--ac)}
-.tl-block h4{font-size:.88rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-.tl-block p{font-size:.78rem;color:var(--dm)}
-.tl-chk{
-  width:20px;height:20px;border-radius:6px;
-  border:2px solid var(--bd2);cursor:pointer;
-  flex-shrink:0;appearance:none;-webkit-appearance:none;
-  transition:var(--t-fast) var(--ease);position:relative;
+.journal-editor textarea:focus{border-color:var(--ac);outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.journal-saved-indicator{
+  font-size:.68rem;color:var(--ac4);min-height:20px;
 }
-.tl-chk:hover{border-color:var(--ac)}
-.tl-chk:checked{
-  background:var(--ac4);border-color:var(--ac4);
-  animation:checkPop .3s var(--ease-bounce);
+.journal-layout{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:600px){
+  .journal-layout{flex-direction:column}
+  .journal-sidebar{flex-direction:row;flex-wrap:wrap;max-height:none;overflow-y:visible}
 }
-.tl-chk:checked::after{
-  content:'';position:absolute;
-  top:2px;left:6px;width:5px;height:9px;
-  border:solid white;border-width:0 2px 2px 0;
-  transform:rotate(45deg);
-}
-.tl-label{cursor:pointer;flex:1}
-.tl-status{
-  font-size:.6rem;padding:3px 8px;border-radius:6px;
-  font-weight:700;text-transform:uppercase;letter-spacing:.5px;
-  margin-left:auto;
-}
-.tl-status.now{background:var(--ac);color:white;animation:cdPulse 1.5s infinite}
-.tl-status.done{background:rgba(16,185,129,.2);color:var(--ac4)}
-.tl-status.next{background:rgba(99,102,241,.15);color:var(--ac)}
-.tl-status.future{background:var(--sf3);color:var(--dm)}
 
 /* ============ TIMER ============ */
 .timer-card{
@@ -731,28 +716,6 @@ body::before{
 .err-entry .reattempt{background:rgba(99,102,241,.15);color:var(--ac)}
 .err-entry .reattempt.active{background:var(--ac4);color:#000}
 
-/* ============ RUMAIZ ============ */
-.rum-stats{
-  background:var(--sf);border:1px solid var(--bd);
-  border-radius:var(--r-lg);padding:24px;
-  text-align:center;margin-bottom:16px;
-}
-.rum-stats .big{
-  font-size:2.8rem;font-weight:900;
-  background:var(--grad1);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.rum-stats .lab{font-size:.78rem;color:var(--dm);margin-top:4px}
-.rum-stats .time{font-size:.82rem;color:var(--tx2);margin-top:8px}
-.rum-item{
-  display:flex;align-items:center;gap:12px;
-  padding:11px 0;border-bottom:1px solid rgba(255,255,255,.03);
-  font-size:.82rem;cursor:pointer;
-}
-.rum-item:last-child{border:none}
-.rum-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);cursor:pointer}
-.rum-item .done-text{text-decoration:line-through;color:var(--dm)}
-
 /* ============ SCORES ============ */
 .score-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .score-form input,.score-form select{
@@ -801,6 +764,14 @@ body::before{
   0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}
   50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}
 }
+
+/* ============ ACCOUNT SECTION ============ */
+.account-card{
+  background:var(--sf2);border-radius:var(--r);padding:16px;
+  margin-bottom:12px;
+}
+.account-card .info{font-size:.82rem;color:var(--tx2);margin-bottom:6px}
+.account-card .info strong{color:var(--tx)}
 
 /* ============ TOAST ============ */
 .toast{
@@ -852,7 +823,6 @@ body::before{
   .rings-grid{grid-template-columns:1fr}
   .err-form{grid-template-columns:1fr}
   .score-form{grid-template-columns:1fr}
-  .tl-time{grid-template-columns:70px 1fr;gap:10px}
   .hero h2{font-size:1.1rem}
   .hero .action{font-size:.95rem}
   .streak-cal{grid-template-columns:repeat(10,1fr)}
@@ -880,8 +850,8 @@ body::before{
 </head>
 <body>
 
-<!-- ============ HEADER ============ -->
-<div class="hdr">
+<!-- ============ HEADER (hidden when not logged in) ============ -->
+<div class="hdr" id="app-header" style="display:none">
   <div class="hdr-inner">
     <div class="logo">
       <div class="logo-icon">⚡</div>
@@ -890,6 +860,7 @@ body::before{
         <div class="logo-sub">Combined Maths · Physics · Chemistry</div>
       </div>
     </div>
+    <div id="welcome-msg"></div>
     <div class="hdr-stats">
       <div class="hdr-stat"><div class="n" id="t-days">43</div><div class="l">Days Left</div></div>
       <div class="hdr-stat"><div class="n" id="t-phase">1</div><div class="l">Phase</div></div>
@@ -904,21 +875,20 @@ body::before{
   </div>
 </div>
 
-<!-- ============ NAV (Desktop) ============ -->
-<div class="nav">
+<!-- ============ NAV (Desktop) hidden when not logged in ============ -->
+<div class="nav" id="app-nav" style="display:none">
   <button class="nav-btn active" data-tab="dash">📋 Dashboard</button>
   <button class="nav-btn" data-tab="plan">📅 Day Plan</button>
-  <button class="nav-btn" data-tab="today">🗓️ Today</button>
   <button class="nav-btn" data-tab="timer">⏱️ Timer</button>
   <button class="nav-btn" data-tab="errors">📖 Errors</button>
-  <button class="nav-btn" data-tab="rumaiz">🎬 Rumaiz</button>
   <button class="nav-btn" data-tab="scores">📊 Scores</button>
   <button class="nav-btn" data-tab="week">🗓️ Template</button>
+  <button class="nav-btn" data-tab="journal">📝 Journal</button>
   <button class="nav-btn" data-tab="tools">🛠️ Tools</button>
 </div>
 
-<!-- ============ MAIN ============ -->
-<div class="main">
+<!-- ============ MAIN CONTENT (hidden when not logged in) ============ -->
+<div class="main" id="main-content" style="display:none">
 
 <!-- ============ DASHBOARD PANEL ============ -->
 <div class="panel active" id="panel-dash">
@@ -1073,36 +1043,6 @@ body::before{
 </div>
 <!-- ============ END DAY PLAN ============ -->
 
-<!-- ============ TODAY SCHEDULE PANEL ============ -->
-<div class="panel" id="panel-today">
-  <div class="hero" style="margin-bottom:20px">
-    <div class="hero-badge">🗓️ TODAY</div>
-    <h2 id="today-day-title">Loading today...</h2>
-    <div class="action" id="today-date-display"></div>
-    <div class="detail" id="today-focus-text"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">⏰ Daily Schedule — check off each block as you finish</div>
-    <div class="timeline" id="timeline-container"></div>
-  </div>
-
-  <div class="card" style="margin-top:16px">
-    <div class="card-title">✅ Today's MVD (Minimum Viable Day)</div>
-    <div id="today-mvd-container"></div>
-  </div>
-
-  <div class="card" style="margin-top:16px">
-    <div class="card-title">📝 Custom Tasks for Today</div>
-    <div id="today-custom-container"></div>
-    <div class="ct-add">
-      <input type="text" id="today-ct-input" placeholder="Add a custom task for today...">
-      <button id="today-ct-add">+ Add</button>
-    </div>
-  </div>
-</div>
-<!-- ============ END TODAY ============ -->
-
 <!-- ============ TIMER PANEL ============ -->
 <div class="panel" id="panel-timer">
   <div class="timer-card">
@@ -1164,20 +1104,6 @@ body::before{
 </div>
 <!-- ============ END ERRORS ============ -->
 
-<!-- ============ RUMAIZ PANEL ============ -->
-<div class="panel" id="panel-rumaiz">
-  <div class="rum-stats">
-    <div class="big" id="rum-remain">22</div>
-    <div class="lab">Classes Remaining</div>
-    <div class="time" id="rum-time">~22 hours of content</div>
-  </div>
-  <div class="card">
-    <div class="card-title">🎬 Rumaiz Chemistry Classes</div>
-    <div id="rum-list"></div>
-  </div>
-</div>
-<!-- ============ END RUMAIZ ============ -->
-
 <!-- ============ SCORES PANEL ============ -->
 <div class="panel" id="panel-scores">
   <div class="card">
@@ -1225,12 +1151,37 @@ body::before{
 </div>
 <!-- ============ END WEEKLY ============ -->
 
+<!-- ============ JOURNAL PANEL ============ -->
+<div class="panel" id="panel-journal">
+  <div class="card">
+    <h3 style="margin-bottom:6px;font-size:1rem">📝 Daily Journal</h3>
+    <p style="font-size:.82rem;color:var(--dm);margin-bottom:16px">Brain dump. Before you start, after you finish. One entry per day. Auto-saves as you type.</p>
+    <div class="journal-layout">
+      <div class="journal-sidebar" id="journal-sidebar"></div>
+      <div class="journal-editor">
+        <strong id="journal-day-label" style="font-size:.85rem">Select a day</strong>
+        <textarea id="journal-textarea" placeholder="Write here... thoughts, frustrations, breakthroughs."></textarea>
+        <div class="journal-saved-indicator" id="journal-saved"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============ END JOURNAL ============ -->
+
 <!-- ============ TOOLS PANEL ============ -->
 <div class="panel" id="panel-tools">
   <div class="card">
     <h3 style="margin-bottom:6px;font-size:1rem">🛠️ Tools & Settings</h3>
 
-    <div style="margin-top:16px">
+    <!-- Account Section -->
+    <div class="card-title" style="margin-top:16px">🔐 Account</div>
+    <div class="account-card" id="account-info">
+      <div class="info"><strong>Email:</strong> <span id="account-email">—</span></div>
+      <div class="info"><strong>Username:</strong> <span id="account-username">—</span></div>
+      <button class="btn btn-secondary" id="signout-btn" style="margin-top:10px;">Sign Out</button>
+    </div>
+
+    <div style="margin-top:24px">
       <div class="card-title">💾 Data Backup</div>
       <div class="last-saved" id="last-saved" style="margin-bottom:12px">
         <span class="ls-dot"></span>
@@ -1254,8 +1205,8 @@ body::before{
       <div style="background:var(--sf2);border-radius:var(--r);padding:16px;margin-bottom:12px">
         <label style="display:block;font-size:.82rem;margin-bottom:8px;font-weight:600">📅 Day Tracking Start Date</label>
         <input type="datetime-local" id="start-date-input" style="background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-sm);padding:9px 12px;color:var(--tx);font-size:.82rem;width:100%;margin-bottom:8px">
-        <p style="font-size:.72rem;color:var(--dm)">Day 43 starts from this date. Defaults to when you first opened the app. Override only if needed.</p>
-        <button class="btn btn-secondary" id="reset-start-btn" style="margin-top:8px;font-size:.75rem;padding:8px 14px">Reset to First Open</button>
+        <p style="font-size:.72rem;color:var(--dm)">The date you started this 43-day plan. Used for streak calendar & fall-off detection only. <strong style="color:var(--ac4)">Day numbers now auto-calculate from exam countdown.</strong></p>
+        <button class="btn btn-secondary" id="reset-start-btn" style="margin-top:8px;font-size:.75rem;padding:8px 14px">Reset to Today</button>
       </div>
     </div>
 
@@ -1275,16 +1226,16 @@ body::before{
         <div>Custom tasks: <strong id="sum-custom" style="color:var(--tx)">0</strong></div>
         <div>Errors logged: <strong id="sum-errors" style="color:var(--tx)">0</strong></div>
         <div>Scores recorded: <strong id="sum-scores" style="color:var(--tx)">0</strong></div>
-        <div>Rumaiz classes done: <strong id="sum-rumaiz" style="color:var(--tx)">0</strong></div>
+        <div>Journal entries: <strong id="sum-journal" style="color:var(--tx)">0</strong></div>
         <div>Current streak: <strong id="sum-streak" style="color:var(--tx)">0</strong> days</div>
-        <div>Storage engine: <strong style="color:var(--ac4)">IndexedDB + localStorage</strong></div>
+        <div>Storage engine: <strong style="color:var(--ac4)">Supabase + localStorage</strong></div>
       </div>
     </div>
 
     <div style="margin-top:24px">
       <div class="card-title">⌨️ Keyboard Shortcuts</div>
       <div style="font-size:.82rem;color:var(--dm);line-height:1.9;background:var(--sf2);border-radius:var(--r);padding:16px">
-        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">1-9</kbd> Switch tabs</div>
+        <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">1-8</kbd> Switch tabs</div>
         <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">Space</kbd> Start/Pause timer</div>
         <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">R</kbd> Reset timer</div>
         <div><kbd style="background:var(--sf3);padding:2px 8px;border-radius:4px;font-family:monospace">T</kbd> Scroll to today</div>
@@ -1301,19 +1252,46 @@ body::before{
 
 </div><!-- /main -->
 
-<!-- ============ MOBILE BOTTOM NAV ============ -->
-<div class="bottom-nav">
+<!-- ============ WELCOME / AUTH CARD (shown when not logged in) ============ -->
+<div id="auth-welcome" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;position:relative;z-index:1;">
+  <div style="max-width:420px;width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-xl);padding:32px;text-align:center;">
+    <div style="font-size:3rem;margin-bottom:12px;">⚡</div>
+    <h2>Hi Diva! Welcome to Dashboard43</h2>
+    <p style="color:var(--tx2);margin-bottom:24px;font-size:.9rem;">Your 43-day A/L war command center — now synced across all your devices.</p>
+    <div id="auth-forms">
+      <!-- Login form -->
+      <div id="login-form" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="email" id="login-email" placeholder="Email" required style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;color:var(--tx);">
+        <input type="password" id="login-password" placeholder="Password" required style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;color:var(--tx);">
+        <button id="login-btn" class="btn btn-primary" style="width:100%;">Sign In</button>
+        <p style="font-size:.78rem;color:var(--dm);margin-top:8px;">Don't have an account? <a href="#" id="show-signup" style="color:var(--ac);text-decoration:none;">Create one</a></p>
+      </div>
+      <!-- Signup form (hidden) -->
+      <div id="signup-form" style="display:none;flex-direction:column;gap:12px;">
+        <input type="text" id="signup-username" placeholder="Username (display name)" required style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;color:var(--tx);">
+        <input type="email" id="signup-email" placeholder="Email" required style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;color:var(--tx);">
+        <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required minlength="6" style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;color:var(--tx);">
+        <button id="signup-btn" class="btn btn-primary" style="width:100%;">Create Account</button>
+        <p style="font-size:.78rem;color:var(--dm);margin-top:8px;">Already have an account? <a href="#" id="show-login" style="color:var(--ac);text-decoration:none;">Sign in</a></p>
+      </div>
+    </div>
+    <div id="auth-message" style="margin-top:16px;font-size:.82rem;color:var(--dm);min-height:24px;"></div>
+  </div>
+</div>
+
+<!-- ============ MOBILE BOTTOM NAV (hidden when not logged in) ============ -->
+<div class="bottom-nav" id="app-bottom-nav" style="display:none">
   <button class="bn-item active" data-tab="dash"><span class="bn-icon">📋</span>Home</button>
   <button class="bn-item" data-tab="plan"><span class="bn-icon">📅</span>Plan</button>
-  <button class="bn-item" data-tab="today"><span class="bn-icon">🗓️</span>Today</button>
   <button class="bn-item" data-tab="timer"><span class="bn-icon">⏱️</span>Timer</button>
+  <button class="bn-item" data-tab="journal"><span class="bn-icon">📝</span>Journal</button>
   <button class="bn-item" data-tab="more"><span class="bn-icon">⋯</span>More</button>
 </div>
 
-<!-- ============ FLOATING SCROLL BUTTON ============ -->
+<!-- FLOATING SCROLL BUTTON -->
 <button class="scroll-today" id="float-scroll-today" title="Scroll to today">📍</button>
 
-<!-- ============ CELEBRATION OVERLAY ============ -->
+<!-- CELEBRATION OVERLAY -->
 <div class="celebration" id="celebration">
   <div class="celebration-content">
     <h2>🎉 Session Complete!</h2>
@@ -1323,26 +1301,35 @@ body::before{
   <div id="confetti-container"></div>
 </div>
 
-<!-- ============ TOAST ============ -->
+<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
 
 /* ============================================================
-   STORAGE ENGINE — IndexedDB + localStorage hybrid
+   SUPABASE CLIENT
+   ============================================================ */
+const supabase = window.supabase.createClient(
+  'https://kdrpefaenexjsulkbebd.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcnBlZmFlbmV4anN1bGtiZWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3MDk5NjAsImV4cCI6MjA5ODI4NTk2MH0.Iun0iot8iTmSVwnhoeMZfDBASZbjJpAT5x-E_YUMtXc'
+);
+
+/* ============================================================
+   STORAGE ENGINE — local + Supabase sync
    ============================================================ */
 const Storage = {
   DB_NAME: 'alWarPlanDB',
-  DB_VERSION: 1,
-  LS_KEY: 'alSprintV4',
+  LS_KEY: 'alSprintV5',
   db: null,
   cache: {},
   lastSaved: null,
+  userId: null,
+  remoteUpdatedAt: null,
 
   async init() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+    return new Promise((resolve) => {
+      const req = indexedDB.open(this.DB_NAME, 1);
       req.onupgradeneeded = (e) => {
         const db = e.target.result;
         if (!db.objectStoreNames.contains('kv')) {
@@ -1352,10 +1339,9 @@ const Storage = {
       req.onsuccess = (e) => {
         this.db = e.target.result;
         this.loadFromLocalStorage();
-        this.migrate().then(() => resolve());
+        resolve();
       };
       req.onerror = () => {
-        // Fallback to localStorage only
         this.loadFromLocalStorage();
         resolve();
       };
@@ -1365,26 +1351,18 @@ const Storage = {
   loadFromLocalStorage() {
     try {
       const raw = localStorage.getItem(this.LS_KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        this.cache = data;
-      }
+      if (raw) this.cache = JSON.parse(raw);
+      else this.cache = {};
     } catch(e) { this.cache = {}; }
+    this.ensureStructure();
+    this.lastSaved = this.cache.lastSaved || null;
   },
 
-  async migrate() {
-    // Try loading from IndexedDB
-    const idbData = await this.getIDB('appData');
-    if (idbData) {
-      // Merge: IDB takes priority, but fill missing from localStorage
-      this.cache = Object.assign({}, this.cache, idbData);
-    }
-    // Ensure structure
+  ensureStructure() {
     if (!this.cache.done) this.cache.done = [];
     if (!this.cache.errs) this.cache.errs = [];
     if (!this.cache.chk) this.cache.chk = {};
     if (!this.cache.scores) this.cache.scores = [];
-    if (!this.cache.rum) this.cache.rum = {};
     if (!this.cache.rit) this.cache.rit = {};
     if (!this.cache.customTasks) this.cache.customTasks = {};
     if (!this.cache.focus) this.cache.focus = { count: 0, time: 0, date: null, totalSessions: 0 };
@@ -1393,158 +1371,93 @@ const Storage = {
     if (!this.cache.settings.startDate) this.cache.settings.startDate = new Date().toISOString();
     if (!this.cache.streak) this.cache.streak = 0;
     if (!this.cache.lastStreakDate) this.cache.lastStreakDate = null;
-    if (!this.cache.version) this.cache.version = 4;
-    this.lastSaved = this.cache.lastSaved || null;
-    await this.save();
-  },
-
-  getIDB(key) {
-    return new Promise((resolve) => {
-      if (!this.db) return resolve(null);
-      try {
-        const tx = this.db.transaction('kv', 'readonly');
-        const store = tx.objectStore('kv');
-        const req = store.get(key);
-        req.onsuccess = () => resolve(req.result ? req.result.value : null);
-        req.onerror = () => resolve(null);
-      } catch(e) { resolve(null); }
-    });
-  },
-
-  setIDB(key, value) {
-    return new Promise((resolve) => {
-      if (!this.db) return resolve();
-      try {
-        const tx = this.db.transaction('kv', 'readwrite');
-        const store = tx.objectStore('kv');
-        store.put({ key, value });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      } catch(e) { resolve(); }
-    });
-  },
-
-  async save() {
-    this.cache.lastSaved = new Date().toISOString();
-    this.lastSaved = this.cache.lastSaved;
-    // Save to localStorage (fast, synchronous)
-    try {
-      localStorage.setItem(this.LS_KEY, JSON.stringify(this.cache));
-    } catch(e) { /* quota exceeded — IDB still has it */ }
-    // Save to IndexedDB (durable)
-    await this.setIDB('appData', this.cache);
+    if (!this.cache.rolledOverDays) this.cache.rolledOverDays = [];
+    if (!this.cache.journal) this.cache.journal = {};
+    if (!this.cache.version) this.cache.version = 5;
   },
 
   get(key) { return this.cache[key]; },
   set(key, val) { this.cache[key] = val; },
 
-  export() {
-    return JSON.stringify(this.cache, null, 2);
+  async save() {
+    this.cache.lastSaved = new Date().toISOString();
+    this.lastSaved = this.cache.lastSaved;
+    try { localStorage.setItem(this.LS_KEY, JSON.stringify(this.cache)); } catch(e) {}
+    if (this.db) {
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put({ key: 'appData', value: this.cache });
+      } catch(e) {}
+    }
+    if (this.userId) {
+      try {
+        const { error } = await supabase
+          .from('user_data')
+          .upsert({ user_id: this.userId, data: this.cache, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (!error) this.remoteUpdatedAt = new Date().toISOString();
+      } catch(e) { /* offline */ }
+    }
   },
 
+  async loadFromSupabase() {
+    if (!this.userId) return;
+    const { data, error } = await supabase
+      .from('user_data')
+      .select('data, updated_at')
+      .eq('user_id', this.userId)
+      .single();
+    if (error || !data) return;
+    const remote = data.data;
+    if (remote && remote.version >= 4) {
+      this.cache = remote;
+      this.ensureStructure();
+      this.lastSaved = remote.lastSaved || null;
+      this.remoteUpdatedAt = data.updated_at;
+      try { localStorage.setItem(this.LS_KEY, JSON.stringify(this.cache)); } catch(e) {}
+      if (this.db) {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put({ key: 'appData', value: this.cache });
+      }
+    }
+  },
+
+  export() { return JSON.stringify(this.cache, null, 2); },
   async import(jsonStr) {
     const data = JSON.parse(jsonStr);
     this.cache = data;
-    if (!this.cache.version) this.cache.version = 4;
+    this.ensureStructure();
     await this.save();
   },
-
   async reset() {
     this.cache = {
-      version: 4,
-      done: [], errs: [], chk: {}, scores: [], rum: {}, rit: {},
+      version: 5, done: [], errs: [], chk: {}, scores: [], rit: {},
       customTasks: {}, focus: { count: 0, time: 0, date: null, totalSessions: 0 },
-      settings: {
-        examDate: '2026-08-10T08:30:00',
-        startDate: new Date().toISOString()
-      },
-      streak: 0, lastStreakDate: null, lastSaved: new Date().toISOString()
+      settings: { examDate: '2026-08-10T08:30:00', startDate: new Date().toISOString() },
+      streak: 0, lastStreakDate: null, rolledOverDays: [], journal: {},
+      lastSaved: new Date().toISOString()
     };
     localStorage.removeItem(this.LS_KEY);
+    if (this.userId) await supabase.from('user_data').delete().eq('user_id', this.userId);
     await this.save();
   }
 };
 
 /* ============================================================
-   DATE/TIME ENGINE — countdown + day tracking
+   DATE/TIME ENGINE
    ============================================================ */
 const DateEngine = {
-  get examDate() {
-    const s = Storage.get('settings') || {};
-    return new Date(s.examDate || '2026-08-10T08:30:00');
-  },
-  get startDate() {
-    const s = Storage.get('settings') || {};
-    return new Date(s.startDate || new Date().toISOString());
-  },
-
-  getTodayDayNumber() {
-    // Day 43 = startDate. Each calendar day that passes, day number decreases by 1.
-    const now = new Date();
-    const start = this.startDate;
-    const diffMs = now - start;
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    let dayNum = 43 - diffDays;
-    return Math.max(1, Math.min(43, dayNum));
-  },
-
-  getCountdown() {
-    const now = new Date();
-    const exam = this.examDate;
-    let diff = exam - now;
-    if (diff < 0) diff = 0;
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-    return { days, hours, minutes, seconds, total: diff };
-  },
-
-  getPhase(dayNum) {
-    if (dayNum >= 24) return 1;
-    if (dayNum >= 9) return 2;
-    return 3;
-  },
-
-  getPhaseClass(dayNum) {
-    return 'd' + this.getPhase(dayNum);
-  },
-
-  // Check if a date string is today
-  isToday(dateStr) {
-    return new Date(dateStr).toDateString() === new Date().toDateString();
-  },
-
-  // Format date for display
-  formatDate(d) {
-    return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  },
-
-  // Get current time block
-  getCurrentBlock() {
-    const now = new Date();
-    const minutes = now.getHours() * 60 + now.getMinutes();
-    const blocks = [
-      { start: 7*60, end: 8*60+30, name: 'Morning Blade', icon: '🌅', desc: 'Maths focus block' },
-      { start: 9*60, end: 10*60+30, name: 'Siva Sir', icon: '📚', desc: 'Chemistry class + recall' },
-      { start: 11*60, end: 13*60, name: 'Architect', icon: '🔬', desc: 'Physics/Chem practice' },
-      { start: 14*60+30, end: 16*60+30, name: 'Simulator', icon: '⚡', desc: 'MCQ / Paper practice' },
-      { start: 18*60, end: 20*60, name: 'Naveen Sir', icon: '🎓', desc: 'Physics class (Mon/Fri)' },
-      { start: 21*60, end: 22*60+30, name: 'Night Owl', icon: '🦉', desc: 'Rumaiz + Error log' }
-    ];
-    for (let b of blocks) {
-      if (minutes >= b.start && minutes < b.end) return { ...b, status: 'now' };
-    }
-    // Find next block
-    for (let b of blocks) {
-      if (minutes < b.start) return { ...b, status: 'next' };
-    }
-    return null;
-  }
+  get examDate() { const s = Storage.get('settings') || {}; return new Date(s.examDate || '2026-08-10T08:30:00'); },
+  get startDate() { const s = Storage.get('settings') || {}; return new Date(s.startDate || new Date().toISOString()); },
+  getDaysUntilExam() { const now = new Date(); const exam = this.examDate; const diffMs = exam - now; if (diffMs <= 0) return 1; return Math.ceil(diffMs / (1000 * 60 * 60 * 24)); },
+  getTodayDayNumber() { const daysUntil = this.getDaysUntilExam(); return Math.max(1, Math.min(43, daysUntil)); },
+  getCountdown() { const now = new Date(); const exam = this.examDate; let diff = exam - now; if (diff < 0) diff = 0; const days = Math.floor(diff / (1000 * 60 * 60 * 24)); const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)); const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)); const seconds = Math.floor((diff % (1000 * 60)) / 1000); return { days, hours, minutes, seconds, total: diff }; },
+  getPhase(dayNum) { if (dayNum >= 24) return 1; if (dayNum >= 9) return 2; return 3; },
+  isToday(dateStr) { return new Date(dateStr).toDateString() === new Date().toDateString(); },
+  formatDate(d) { return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
 };
 
 /* ============================================================
-   DAY DATA — all 43 days
+   DAY DATA (all 43 days, unchanged)
    ============================================================ */
 const DAY_DATA = [
   { n:43, phase:1, title:'🚀 DAY 43 — MATHS DIAGNOSTIC', sub:'Face the truth. One paper. Score everything. Build your Gap Map.',
@@ -2120,53 +2033,142 @@ const DAY_DATA = [
 ];
 
 /* ============================================================
-   RUMAIZ CLASSES
-   ============================================================ */
-const RUMAIZ_CLASSES = [
-  {id:'r1',name:'Organic MCQ Class 1'},{id:'r2',name:'Organic MCQ Class 2'},{id:'r3',name:'Organic MCQ Class 3'},
-  {id:'r4',name:'Gases MCQ 1'},{id:'r5',name:'Gases MCQ 2'},
-  {id:'r6',name:'Energetics MCQ 1'},{id:'r7',name:'Energetics MCQ 2'},{id:'r8',name:'Energetics MCQ 3'},{id:'r9',name:'Energetics MCQ 4'},
-  {id:'r10',name:'Inorganic 1'},{id:'r11',name:'Inorganic 2'},{id:'r12',name:'Inorganic 3'},{id:'r13',name:'Inorganic 4'},{id:'r14',name:'Inorganic 5'},{id:'r15',name:'Inorganic 6'},{id:'r16',name:'Inorganic 7'},
-  {id:'r17',name:'Calculation MCQ 1'},{id:'r18',name:'Calculation MCQ 2'},
-  {id:'r19',name:'Gases Theory (given)'},{id:'r20',name:'Organic Ongoing 1'},{id:'r21',name:'Organic Ongoing 2'},{id:'r22',name:'Organic Ongoing 3'}
-];
-
-/* ============================================================
-   APP STATE
+   APP
    ============================================================ */
 const App = {
   timerInterval: null,
   timerSeconds: 25 * 60,
   timerRunning: false,
   timerPreset: 25,
+  timerStartTime: null,
+  timerElapsedBeforePause: 0,
   errFilter: 'all',
   audioCtx: null,
   expandedDay: null,
+  midnightCheckInterval: null,
+  _lastKnownDay: null,
+  session: null,
+  profile: null,
 
   async init() {
     await Storage.init();
+    this.setupAuthListener();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      await this.handleAuthenticated(session);
+    } else {
+      this.showAuthWelcome();
+    }
+  },
+
+  setupAuthListener() {
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        await this.handleAuthenticated(session);
+      } else if (event === 'SIGNED_OUT') {
+        this.handleSignOut();
+      }
+    });
+  },
+
+  async handleAuthenticated(session) {
+    this.session = session;
+    Storage.userId = session.user.id;
+    // Fetch profile
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('username')
+      .eq('user_id', session.user.id)
+      .single();
+    if (profile) this.profile = profile;
+    // Load remote data
+    await Storage.loadFromSupabase();
+    // Show app UI
+    document.getElementById('auth-welcome').style.display = 'none';
+    document.getElementById('app-header').style.display = '';
+    document.getElementById('app-nav').style.display = '';
+    document.getElementById('app-bottom-nav').style.display = '';
+    document.getElementById('main-content').style.display = '';
+    document.getElementById('welcome-msg').textContent = this.profile ? `Hi, ${this.profile.username}!` : 'Hi!';
+    // Update account info in tools
+    document.getElementById('account-email').textContent = session.user.email;
+    document.getElementById('account-username').textContent = this.profile ? this.profile.username : '—';
+    // Init app
+    this._lastKnownDay = DateEngine.getTodayDayNumber();
     this.rollOverCustomTasks();
     this.bindEvents();
     this.renderDayPlan();
     this.renderErrors();
-    this.renderRumaiz();
     this.renderScores();
-    this.renderTimeline();
     this.restoreState();
     this.updateUI();
     this.startCountdown();
     this.startLastSavedChecker();
-    // Open today's day card by default
+    this.startMidnightChecker();
     const today = DateEngine.getTodayDayNumber();
     this.expandDay(today, true);
   },
 
+  handleSignOut() {
+    Storage.userId = null;
+    this.session = null;
+    this.profile = null;
+    document.getElementById('auth-welcome').style.display = 'flex';
+    document.getElementById('app-header').style.display = 'none';
+    document.getElementById('app-nav').style.display = 'none';
+    document.getElementById('app-bottom-nav').style.display = 'none';
+    document.getElementById('main-content').style.display = 'none';
+    document.getElementById('auth-message').textContent = '';
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-password').value = '';
+    document.getElementById('signup-username').value = '';
+    document.getElementById('signup-email').value = '';
+    document.getElementById('signup-password').value = '';
+  },
+
+  showAuthWelcome() {
+    document.getElementById('auth-welcome').style.display = 'flex';
+    document.getElementById('app-header').style.display = 'none';
+    document.getElementById('app-nav').style.display = 'none';
+    document.getElementById('app-bottom-nav').style.display = 'none';
+    document.getElementById('main-content').style.display = 'none';
+  },
+
+  // Auth actions
+  async login() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const msg = document.getElementById('auth-message');
+    if (!email || !password) { msg.textContent = 'Please fill in both fields.'; return; }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) msg.textContent = error.message;
+    else msg.textContent = '';
+  },
+
+  async signup() {
+    const username = document.getElementById('signup-username').value.trim();
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const msg = document.getElementById('auth-message');
+    if (!username || !email || !password) { msg.textContent = 'All fields are required.'; return; }
+    if (password.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; return; }
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) { msg.textContent = error.message; return; }
+    if (data.user) {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({ user_id: data.user.id, username });
+      if (profileError) msg.textContent = 'Account created but profile setup failed. Please sign in.';
+      else msg.textContent = 'Account created! You may need to confirm your email.';
+    }
+  },
+
+  signOut() { supabase.auth.signOut(); },
+
   /* ===== TAB SYSTEM ===== */
   switchTab(tabId) {
-    // Handle "more" button on mobile — cycle to errors
     if (tabId === 'more') {
-      // Show a simple submenu cycle
-      const moreTabs = ['errors', 'rumaiz', 'scores', 'week', 'tools'];
+      const moreTabs = ['errors', 'scores', 'week', 'tools', 'journal'];
       const current = document.querySelector('.nav-btn.active');
       const currentTab = current ? current.dataset.tab : '';
       const idx = moreTabs.indexOf(currentTab);
@@ -2178,10 +2180,24 @@ const App = {
     if (panel) panel.classList.add('active');
     document.querySelectorAll('[data-tab="' + tabId + '"]').forEach(b => b.classList.add('active'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    // Refresh timeline if today tab
-    if (tabId === 'today') this.renderTimeline();
-    // Draw chart if scores tab
-    if (tabId === 'scores') this.drawScoreChart();
+    if (tabId === 'scores') setTimeout(() => this.drawScoreChart(), 200);
+    if (tabId === 'journal') this.renderJournal();
+  },
+
+  /* ===== MIDNIGHT CHECKER ===== */
+  startMidnightChecker() {
+    this.midnightCheckInterval = setInterval(() => {
+      const currentDay = DateEngine.getTodayDayNumber();
+      if (currentDay !== this._lastKnownDay) {
+        this._lastKnownDay = currentDay;
+        this.rollOverCustomTasks();
+        this.renderDayPlan();
+        this.updateUI();
+        const today = DateEngine.getTodayDayNumber();
+        this.expandDay(today, true);
+        this.showToast(`New day! Now on Day ${currentDay} 🌅`, 'info');
+      }
+    }, 60000);
   },
 
   /* ===== DAY PLAN ===== */
@@ -2197,18 +2213,13 @@ const App = {
     };
     DAY_DATA.forEach(day => {
       if (day.phase !== currentPhase) {
+        if (currentPhase !== 0) html += '</div>';
         currentPhase = day.phase;
         html += `<div class="day-section"><div class="day-hdr d${currentPhase}">${phaseNames[currentPhase]}</div>`;
-      } else {
-        // Close previous section if needed - but we group by phase
       }
       html += this.renderDayCard(day, today);
-      // Check if next day is different phase
-      const nextDay = DAY_DATA.find(d => d.n === day.n - 1);
-      if (!nextDay || nextDay.phase !== currentPhase) {
-        html += '</div>'; // close day-section
-      }
     });
+    if (currentPhase !== 0) html += '</div>';
     container.innerHTML = html;
     this.bindDayCardEvents();
   },
@@ -2216,10 +2227,9 @@ const App = {
   renderDayCard(day, today) {
     const isToday = day.n === today;
     const isDone = Storage.get('done').includes(day.n);
-    const phaseClass = 'd' + day.phase;
     let html = `<div class="day-card${isToday ? ' today' : ''}${isDone ? ' done' : ''}" id="dc-${day.n}" data-day="${day.n}" data-search="${(day.title + ' ' + day.sub).toLowerCase()}">
       <div class="dc-hdr" data-toggle="${day.n}">
-        <div class="dc-num ${phaseClass}">${day.n}</div>
+        <div class="dc-num d${day.phase}">${day.n}</div>
         <div class="dc-info"><h4>${day.title}</h4><p>${day.sub}</p></div>
         <div class="dc-acts">
           <button class="mark-btn${isDone ? ' done' : ''}" data-mark="${day.n}">${isDone ? '✓' : 'Done'}</button>
@@ -2244,7 +2254,6 @@ const App = {
       });
       html += `</div>`;
     });
-    // Custom tasks for this day
     html += `<div class="custom-tasks" id="ct-${day.n}">${this.renderCustomTasks(day.n)}</div>
       <div class="ct-add">
         <input type="text" placeholder="Add custom task for Day ${day.n}..." data-ct-input="${day.n}">
@@ -2268,7 +2277,6 @@ const App = {
   },
 
   bindDayCardEvents() {
-    // Toggle day body
     document.querySelectorAll('[data-toggle]').forEach(el => {
       el.addEventListener('click', (e) => {
         if (e.target.closest('.mark-btn')) return;
@@ -2276,14 +2284,12 @@ const App = {
         this.toggleDay(dayNum);
       });
     });
-    // Mark done
     document.querySelectorAll('[data-mark]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.markDone(parseInt(btn.dataset.mark));
       });
     });
-    // Task checkboxes
     document.querySelectorAll('[data-chk]').forEach(chk => {
       chk.addEventListener('change', () => {
         Storage.get('chk')[chk.dataset.chk] = chk.checked;
@@ -2292,13 +2298,11 @@ const App = {
         if (item) item.classList.toggle('checked', chk.checked);
         this.updateUI();
       });
-      // Set initial checked class
       if (chk.checked) {
         const item = chk.closest('.titem');
         if (item) item.classList.add('checked');
       }
     });
-    // Custom task add
     document.querySelectorAll('[data-ct-add]').forEach(btn => {
       btn.addEventListener('click', () => {
         const dayNum = parseInt(btn.dataset.ctAdd);
@@ -2316,17 +2320,15 @@ const App = {
         this.showToast('Custom task added!', 'success');
       });
     });
-    // Custom task input enter key
     document.querySelectorAll('[data-ct-input]').forEach(input => {
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const dayNum = parseInt(input.dataset.ctInput);
           const btn = document.querySelector(`[data-ct-add="${dayNum}"]`);
-          btn.click();
+          if (btn) btn.click();
         }
       });
     });
-    // Custom task checkbox
     document.querySelectorAll('[data-ct-chk]').forEach(chk => {
       chk.addEventListener('change', () => {
         const [dayNum, idx] = chk.dataset.ctChk.split('-').map(Number);
@@ -2340,7 +2342,6 @@ const App = {
         this.updateUI();
       });
     });
-    // Custom task delete
     document.querySelectorAll('[data-ct-del]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [dayNum, idx] = btn.dataset.ctDel.split('-').map(Number);
@@ -2360,7 +2361,6 @@ const App = {
   refreshDayCard(dayNum) {
     const ctDiv = document.getElementById('ct-' + dayNum);
     if (ctDiv) ctDiv.innerHTML = this.renderCustomTasks(dayNum);
-    // Rebind events for this card's custom tasks
     const card = document.getElementById('dc-' + dayNum);
     if (card) {
       card.querySelectorAll('[data-ct-chk]').forEach(chk => {
@@ -2397,7 +2397,6 @@ const App = {
     const card = document.getElementById('dc-' + dayNum);
     if (!card) return;
     const isOpen = card.classList.contains('open');
-    // Accordion: close all others
     document.querySelectorAll('.day-card.open').forEach(c => {
       if (c !== card) c.classList.remove('open');
     });
@@ -2413,7 +2412,8 @@ const App = {
     this.expandedDay = dayNum;
     if (scroll) {
       setTimeout(() => {
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const y = card.getBoundingClientRect().top + window.pageYOffset - 160;
+        window.scrollTo({ top: y, behavior: 'smooth' });
       }, 100);
     }
   },
@@ -2450,202 +2450,32 @@ const App = {
     Storage.set('lastStreakDate', today);
   },
 
-  /* ===== CUSTOM TASKS ROLL-OVER ===== */
   rollOverCustomTasks() {
     const today = DateEngine.getTodayDayNumber();
     const tasks = Storage.get('customTasks');
+    const rolled = Storage.get('rolledOverDays') || [];
+    if (rolled.includes(today)) return;
     let changed = false;
     Object.keys(tasks).forEach(dayStr => {
       const dayNum = parseInt(dayStr);
       if (dayNum < today && dayNum > 0) {
-        // Move unchecked tasks to today
         const unchecked = (tasks[dayNum] || []).filter(t => !t.done);
         if (unchecked.length > 0) {
           if (!tasks[today]) tasks[today] = [];
           tasks[today].push(...unchecked);
-          // Keep only checked on original day (archive)
           tasks[dayNum] = tasks[dayNum].filter(t => t.done);
           if (tasks[dayNum].length === 0) delete tasks[dayNum];
           changed = true;
         }
       }
     });
+    rolled.push(today);
+    if (rolled.length > 10) rolled.splice(0, rolled.length - 10);
+    Storage.set('rolledOverDays', rolled);
     if (changed) {
       Storage.set('customTasks', tasks);
       Storage.save();
     }
-  },
-
-  /* ===== TIMELINE (Today panel) ===== */
-  renderTimeline() {
-    const container = document.getElementById('timeline-container');
-    if (!container) return;
-    const today = DateEngine.getTodayDayNumber();
-    const dayData = DAY_DATA.find(d => d.n === today);
-    const now = new Date();
-    const minutes = now.getHours() * 60 + now.getMinutes();
-
-    const blocks = [
-      { start: 7*60, end: 8*60+30, name: 'Morning Blade', icon: '🌅', desc: 'Maths focus block' },
-      { start: 9*60, end: 10*60+30, name: 'Siva Sir', icon: '📚', desc: 'Chemistry class + recall' },
-      { start: 11*60, end: 13*60, name: 'Architect', icon: '🔬', desc: 'Physics/Chem practice' },
-      { start: 14*60+30, end: 16*60+30, name: 'Simulator', icon: '⚡', desc: 'MCQ / Paper practice' },
-      { start: 18*60, end: 20*60, name: 'Naveen Sir', icon: '🎓', desc: 'Physics class (Mon/Fri)' },
-      { start: 21*60, end: 22*60+30, name: 'Night Owl', icon: '🦉', desc: 'Rumaiz + Error log' }
-    ];
-
-    let html = '';
-    blocks.forEach((b, i) => {
-      const blockId = `tb-${today}-${i}`;
-      const isUserDone = Storage.get('chk')[blockId] ? true : false;
-      const isNow = minutes >= b.start && minutes < b.end;
-
-      let status = '';
-      let statusText = '';
-      if (isUserDone) { status = 'done'; statusText = '✓ DONE'; }
-      else if (isNow) { status = 'now'; statusText = '● NOW'; }
-
-      const timeStr = `${Math.floor(b.start/60)}:${(b.start%60).toString().padStart(2,'0')} – ${Math.floor(b.end/60)}:${(b.end%60).toString().padStart(2,'0')}`;
-      html += `<div class="tl-time${isNow && !isUserDone ? ' tl-time-now' : ''}${isUserDone ? ' tl-time-done' : ''}">
-        <div class="tl-clock">${timeStr}</div>
-        <div class="tl-block">
-          <h4>
-            <input type="checkbox" class="tchk tl-chk" data-tb-chk="${blockId}" id="${blockId}"${isUserDone ? ' checked' : ''}>
-            <label for="${blockId}" class="tl-label">${b.icon} ${b.name}</label>
-            ${status ? `<span class="tl-status ${status}">${statusText}</span>` : ''}
-          </h4>
-          <p>${b.desc}</p>
-        </div>
-      </div>`;
-    });
-    container.innerHTML = html;
-
-    // Bind block checkbox events
-    container.querySelectorAll('[data-tb-chk]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        Storage.get('chk')[chk.dataset.tbChk] = chk.checked;
-        Storage.save();
-        // Update this block's UI inline (no full re-render to preserve other state)
-        const tlTime = chk.closest('.tl-time');
-        if (tlTime) {
-          const isUserDone = chk.checked;
-          // Determine if this block is currently active by reading the clock text
-          // (avoid re-computing time here — use the class set during render)
-          const wasNow = tlTime.classList.contains('tl-time-now') || tlTime.querySelector('.tl-status.now') !== null;
-          const label = tlTime.querySelector('.tl-label');
-          const existingBadge = tlTime.querySelector('.tl-status');
-          // Toggle done class
-          tlTime.classList.toggle('tl-time-done', isUserDone);
-          tlTime.classList.toggle('tl-time-now', wasNow && !isUserDone);
-          // Line-through label
-          if (label) label.style.textDecoration = isUserDone ? 'line-through' : 'none';
-          // Update badge
-          if (isUserDone) {
-            if (existingBadge) {
-              existingBadge.className = 'tl-status done';
-              existingBadge.textContent = '✓ DONE';
-            } else {
-              const h4 = tlTime.querySelector('h4');
-              if (h4) {
-                const span = document.createElement('span');
-                span.className = 'tl-status done';
-                span.textContent = '✓ DONE';
-                h4.appendChild(span);
-              }
-            }
-          } else if (wasNow) {
-            if (existingBadge) {
-              existingBadge.className = 'tl-status now';
-              existingBadge.textContent = '● NOW';
-            }
-          } else if (existingBadge) {
-            existingBadge.remove();
-          }
-        }
-        this.updateUI();
-      });
-    });
-
-    // Update today's header
-    document.getElementById('today-day-title').textContent = dayData ? dayData.title : `Day ${today}`;
-    document.getElementById('today-date-display').textContent = DateEngine.formatDate(now);
-    document.getElementById('today-focus-text').textContent = dayData ? dayData.sub : '';
-
-    // Render today's MVD
-    const mvdContainer = document.getElementById('today-mvd-container');
-    if (dayData && dayData.mvd.length) {
-      mvdContainer.innerHTML = dayData.mvd.map((m, i) => {
-        const id = `${today}-m${i+1}`;
-        const checked = Storage.get('chk')[id] ? 'checked' : '';
-        return `<div class="titem"><input type="checkbox" class="tchk" data-chk="${id}" id="today-${id}" ${checked}><label for="today-${id}">${m.tag ? `<span class="tag ${m.tag}">${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}</span>` : ''}${m.text}</label></div>`;
-      }).join('');
-      // Bind events
-      mvdContainer.querySelectorAll('[data-chk]').forEach(chk => {
-        chk.addEventListener('change', () => {
-          Storage.get('chk')[chk.dataset.chk] = chk.checked;
-          Storage.save();
-          const item = chk.closest('.titem');
-          if (item) item.classList.toggle('checked', chk.checked);
-          this.updateUI();
-        });
-        if (chk.checked) {
-          const item = chk.closest('.titem');
-          if (item) item.classList.add('checked');
-        }
-      });
-    } else {
-      mvdContainer.innerHTML = '<p style="color:var(--dm);font-size:.82rem">No MVD tasks defined for today.</p>';
-    }
-
-    // Render today's custom tasks
-    this.renderTodayCustomTasks();
-  },
-
-  renderTodayCustomTasks() {
-    const container = document.getElementById('today-custom-container');
-    const today = DateEngine.getTodayDayNumber();
-    const tasks = Storage.get('customTasks')[today] || [];
-    if (!tasks.length) {
-      container.innerHTML = '<p style="color:var(--dm);font-size:.82rem;margin-bottom:8px">No custom tasks yet. Add one below.</p>';
-      return;
-    }
-    container.innerHTML = tasks.map((t, i) => `
-      <div class="titem ct-item">
-        <input type="checkbox" class="tchk" data-today-ct-chk="${i}" ${t.done ? 'checked' : ''}>
-        <span class="ct-badge">CUSTOM</span>
-        <label style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--dm)' : ''}">${this.escapeHtml(t.text)}</label>
-        <button class="ct-del" data-today-ct-del="${i}">✕</button>
-      </div>
-    `).join('');
-    container.querySelectorAll('[data-today-ct-chk]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        const idx = parseInt(chk.dataset.todayCtChk);
-        const tasks = Storage.get('customTasks');
-        if (tasks[today] && tasks[today][idx]) {
-          tasks[today][idx].done = chk.checked;
-          Storage.set('customTasks', tasks);
-          Storage.save();
-        }
-        this.renderTodayCustomTasks();
-        this.refreshDayCard(today);
-        this.updateUI();
-      });
-    });
-    container.querySelectorAll('[data-today-ct-del]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.todayCtDel);
-        const tasks = Storage.get('customTasks');
-        if (tasks[today]) {
-          tasks[today].splice(idx, 1);
-          if (tasks[today].length === 0) delete tasks[today];
-          Storage.set('customTasks', tasks);
-          Storage.save();
-        }
-        this.renderTodayCustomTasks();
-        this.refreshDayCard(today);
-        this.updateUI();
-      });
-    });
   },
 
   /* ===== ERRORS ===== */
@@ -2678,7 +2508,6 @@ const App = {
     let errs = Storage.get('errs');
     if (this.errFilter === 'reattempt') errs = errs.filter(e => e.reattempt);
     else if (this.errFilter !== 'all') errs = errs.filter(e => e.sub === this.errFilter);
-
     if (!errs.length) {
       c.innerHTML = '<p style="color:var(--dm);text-align:center;padding:20px;font-size:.82rem">No errors logged. Start mining past papers!</p>';
       return;
@@ -2694,7 +2523,6 @@ const App = {
         <button class="del" data-er-del="${e.id}">✕ Delete</button>
       </div>
     </div>`).join('');
-
     c.querySelectorAll('[data-er-reattempt]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = parseInt(btn.dataset.erReattempt);
@@ -2717,29 +2545,6 @@ const App = {
     });
   },
 
-  /* ===== RUMAIZ ===== */
-  renderRumaiz() {
-    const c = document.getElementById('rum-list');
-    const rum = Storage.get('rum');
-    const rem = RUMAIZ_CLASSES.filter(r => !rum[r.id]).length;
-    document.getElementById('rum-remain').textContent = rem;
-    document.getElementById('rum-time').textContent = `~${rem} hours of content remaining`;
-    c.innerHTML = RUMAIZ_CLASSES.map(r => `<div class="rum-item">
-      <input type="checkbox" ${rum[r.id] ? 'checked' : ''} data-rum="${r.id}">
-      <span class="${rum[r.id] ? 'done-text' : ''}">${r.name}</span>
-    </div>`).join('');
-    c.querySelectorAll('[data-rum]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        const rum = Storage.get('rum');
-        rum[chk.dataset.rum] = chk.checked;
-        Storage.set('rum', rum);
-        Storage.save();
-        this.renderRumaiz();
-        this.updateUI();
-      });
-    });
-  },
-
   /* ===== SCORES ===== */
   addScore() {
     const sub = document.getElementById('sc-sub').value;
@@ -2751,6 +2556,7 @@ const App = {
     Storage.set('scores', scores);
     Storage.save();
     this.renderScores();
+    this.drawScoreChart();
     this.updateUI();
     ['sc-year', 'sc-score'].forEach(x => document.getElementById(x).value = '');
     this.showToast('Score logged! 📊', 'success');
@@ -2767,26 +2573,20 @@ const App = {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const scores = Storage.get('scores');
-    // Prepare data: group by subject, extract numeric percentage
     const subjects = { Maths: [], Physics: [], Chemistry: [] };
     scores.forEach(s => {
       const pct = this.parseScore(s.sc);
-      if (pct !== null) {
-        subjects[s.sub].push({ date: s.date, pct });
-      }
+      if (pct !== null) subjects[s.sub].push({ date: s.date, pct });
     });
-
-    // Resize canvas for retina
+    const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * 2;
-    canvas.height = 240 * 2;
-    ctx.scale(2, 2);
     const W = rect.width, H = 240;
-
-    // Clear
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, W, H);
-
-    // Grid lines
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
@@ -2796,8 +2596,6 @@ const App = {
       ctx.lineTo(W - 10, y);
       ctx.stroke();
     }
-
-    // Labels (0%, 25%, 50%, 75%, 100%)
     ctx.fillStyle = '#6b6b8a';
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'right';
@@ -2805,11 +2603,9 @@ const App = {
       const y = (H - 40) * i / 4 + 24;
       ctx.fillText((100 - i * 25) + '%', 35, y);
     }
-
-    // Draw lines for each subject
     const colors = { Maths: '#6366f1', Physics: '#14b8a6', Chemistry: '#ec4899' };
+    const allData = [...subjects.Maths, ...subjects.Physics, ...subjects.Chemistry];
     const maxPoints = Math.max(subjects.Maths.length, subjects.Physics.length, subjects.Chemistry.length, 1);
-
     Object.entries(subjects).forEach(([sub, data]) => {
       if (data.length === 0) return;
       ctx.strokeStyle = colors[sub];
@@ -2818,11 +2614,9 @@ const App = {
       data.forEach((d, i) => {
         const x = 40 + (W - 50) * (i / Math.max(maxPoints - 1, 1));
         const y = 20 + (H - 40) * (1 - d.pct / 100);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
-      // Draw points
       ctx.fillStyle = colors[sub];
       data.forEach((d, i) => {
         const x = 40 + (W - 50) * (i / Math.max(maxPoints - 1, 1));
@@ -2832,8 +2626,6 @@ const App = {
         ctx.fill();
       });
     });
-
-    // Legend
     ctx.font = '11px Inter, sans-serif';
     ctx.textAlign = 'left';
     let lx = 50;
@@ -2844,9 +2636,7 @@ const App = {
       ctx.fillText(label, lx + 16, 18);
       lx += 100;
     });
-
-    // If no data
-    if (maxPoints === 1 && subjects.Maths.length === 0 && subjects.Physics.length === 0 && subjects.Chemistry.length === 0) {
+    if (allData.length === 0) {
       ctx.fillStyle = '#6b6b8a';
       ctx.font = '13px Inter, sans-serif';
       ctx.textAlign = 'center';
@@ -2855,78 +2645,73 @@ const App = {
   },
 
   parseScore(sc) {
-    // Try to extract percentage from strings like "65%", "38/50", "75"
     sc = sc.trim();
-    if (sc.includes('%')) {
-      const n = parseFloat(sc);
-      return isNaN(n) ? null : n;
-    }
+    if (sc.includes('%')) { const n = parseFloat(sc); return isNaN(n) ? null : n; }
     if (sc.includes('/')) {
       const [num, den] = sc.split('/').map(s => parseFloat(s.trim()));
       if (!isNaN(num) && !isNaN(den) && den > 0) return (num / den) * 100;
     }
     const n = parseFloat(sc);
-    return isNaN(n) ? null : (n > 1 ? n : n * 100);
+    if (isNaN(n)) return null;
+    return n > 1 ? Math.min(n, 100) : n * 100;
   },
 
   /* ===== TIMER ===== */
   startTimer() {
     if (this.timerRunning) return;
     this.timerRunning = true;
+    this.timerStartTime = Date.now();
+    this.timerElapsedBeforePause = (this.timerPreset * 60 - this.timerSeconds) * 1000;
     document.getElementById('timer-start').style.display = 'none';
     document.getElementById('timer-pause').style.display = 'inline-block';
     document.getElementById('timer-display').classList.add('running');
-    this.timerInterval = setInterval(() => {
-      this.timerSeconds--;
-      this.updateTimerDisplay();
-      if (this.timerSeconds <= 0) {
-        this.timerComplete();
-      }
-    }, 1000);
+    this._tickTimer();
   },
-
+  _tickTimer() {
+    if (!this.timerRunning) return;
+    const elapsed = Date.now() - this.timerStartTime + this.timerElapsedBeforePause;
+    const remaining = Math.max(0, this.timerPreset * 60 * 1000 - elapsed);
+    this.timerSeconds = Math.ceil(remaining / 1000);
+    this.updateTimerDisplay();
+    if (remaining <= 0) { this.timerComplete(); return; }
+    this.timerInterval = setTimeout(() => this._tickTimer(), 200);
+  },
   pauseTimer() {
     this.timerRunning = false;
-    clearInterval(this.timerInterval);
+    if (this.timerInterval) clearTimeout(this.timerInterval);
+    this.timerElapsedBeforePause = Date.now() - this.timerStartTime + this.timerElapsedBeforePause;
     document.getElementById('timer-start').style.display = 'inline-block';
     document.getElementById('timer-pause').style.display = 'none';
     document.getElementById('timer-display').classList.remove('running');
   },
-
-  resetTimer() {
-    this.pauseTimer();
-    this.timerSeconds = this.timerPreset * 60;
-    this.updateTimerDisplay();
-  },
-
+  resetTimer() { this.pauseTimer(); this.timerSeconds = this.timerPreset * 60; this.timerElapsedBeforePause = 0; this.updateTimerDisplay(); },
   setTimer(min) {
     this.pauseTimer();
     this.timerPreset = min;
     this.timerSeconds = min * 60;
+    this.timerElapsedBeforePause = 0;
     this.updateTimerDisplay();
     document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
-    document.querySelector(`[data-preset="${min}"]`).classList.add('active');
+    const presetBtn = document.querySelector(`[data-preset="${min}"]`);
+    if (presetBtn) presetBtn.classList.add('active');
   },
-
   updateTimerDisplay() {
     const m = Math.floor(this.timerSeconds / 60);
     const s = this.timerSeconds % 60;
-    document.getElementById('timer-display').textContent =
-      `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    document.getElementById('timer-display').textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   },
-
   timerComplete() {
-    this.pauseTimer();
+    this.timerRunning = false;
+    if (this.timerInterval) clearTimeout(this.timerInterval);
+    this.timerElapsedBeforePause = 0;
+    document.getElementById('timer-start').style.display = 'inline-block';
+    document.getElementById('timer-pause').style.display = 'none';
+    document.getElementById('timer-display').classList.remove('running');
     this.playChime();
     this.showCelebration();
-    // Log focus session
     const today = new Date().toDateString();
     const focus = Storage.get('focus');
-    if (focus.date !== today) {
-      focus.count = 0;
-      focus.time = 0;
-      focus.date = today;
-    }
+    if (focus.date !== today) { focus.count = 0; focus.time = 0; focus.date = today; }
     focus.count++;
     focus.time += this.timerPreset;
     focus.totalSessions = (focus.totalSessions || 0) + 1;
@@ -2937,13 +2722,12 @@ const App = {
     this.timerSeconds = this.timerPreset * 60;
     this.updateTimerDisplay();
   },
-
   playChime() {
     try {
       if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const ctx = this.audioCtx;
-      // Play a pleasant chord progression
-      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+      if (ctx.state === 'suspended') ctx.resume();
+      const notes = [523.25, 659.25, 783.99];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -2957,13 +2741,11 @@ const App = {
         osc.start(ctx.currentTime + i * 0.1);
         osc.stop(ctx.currentTime + i * 0.1 + 1.5);
       });
-    } catch(e) { /* audio not supported */ }
+    } catch(e) {}
   },
-
   showCelebration() {
     const overlay = document.getElementById('celebration');
     overlay.classList.add('show');
-    // Generate confetti
     const container = document.getElementById('confetti-container');
     container.innerHTML = '';
     const colors = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6'];
@@ -2977,17 +2759,10 @@ const App = {
       container.appendChild(c);
     }
   },
-
   updateFocusStats() {
     const today = new Date().toDateString();
     const focus = Storage.get('focus');
-    if (focus.date !== today) {
-      focus.count = 0;
-      focus.time = 0;
-      focus.date = today;
-      Storage.set('focus', focus);
-      Storage.save();
-    }
+    if (focus.date !== today) { focus.count = 0; focus.time = 0; focus.date = today; Storage.set('focus', focus); Storage.save(); }
     document.getElementById('focus-count').textContent = focus.count || 0;
     document.getElementById('focus-time').textContent = (focus.time || 0) + 'm';
     document.getElementById('focus-total-sessions').textContent = focus.totalSessions || 0;
@@ -2998,24 +2773,19 @@ const App = {
     const update = () => {
       const cd = DateEngine.getCountdown();
       const el = document.getElementById('cd-time');
-      if (el) {
-        el.textContent = `${cd.days}d ${cd.hours.toString().padStart(2,'0')}:${cd.minutes.toString().padStart(2,'0')}:${cd.seconds.toString().padStart(2,'0')}`;
-      }
+      if (el) el.textContent = `${cd.days}d ${cd.hours.toString().padStart(2,'0')}:${cd.minutes.toString().padStart(2,'0')}:${cd.seconds.toString().padStart(2,'0')}`;
     };
     update();
     setInterval(update, 1000);
   },
 
-  /* ===== LAST SAVED CHECKER ===== */
+  /* ===== LAST SAVED ===== */
   startLastSavedChecker() {
     const update = () => {
       const el = document.getElementById('last-saved');
       if (!el) return;
       const last = Storage.lastSaved;
-      if (!last) {
-        el.innerHTML = '<span class="ls-dot"></span><span>Never saved</span>';
-        return;
-      }
+      if (!last) { el.innerHTML = '<span class="ls-dot"></span><span>Never saved</span>'; return; }
       const diff = Date.now() - new Date(last).getTime();
       const mins = Math.floor(diff / 60000);
       const hours = Math.floor(mins / 60);
@@ -3025,7 +2795,6 @@ const App = {
       else if (hours < 24) text = `${hours} hr ago`;
       else text = `${Math.floor(hours/24)} days ago`;
       el.innerHTML = `<span class="ls-dot" style="background:${hours > 24 ? 'var(--ac5)' : 'var(--ac4)'}"></span><span>Last saved: ${text}</span>`;
-      // Pulse export button if > 24h
       const exportBtn = document.getElementById('export-btn');
       if (exportBtn) exportBtn.classList.toggle('pulse', hours > 24);
     };
@@ -3038,22 +2807,19 @@ const App = {
     const cal = document.getElementById('streak-cal');
     if (!cal) return;
     const today = new Date();
-    const startDate = DateEngine.startDate;
     const examDate = DateEngine.examDate;
     const done = Storage.get('done');
     const todayDay = DateEngine.getTodayDayNumber();
-
     let html = '';
-    // Show 45 days: from start date to exam
-    for (let i = 0; i < 45; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
-      const dayNum = 43 - i;
-      const isDone = dayNum >= todayDay && done.includes(dayNum);
+    for (let i = 44; i >= 0; i--) {
+      const d = new Date(examDate);
+      d.setDate(d.getDate() - i);
+      const dayNum = i + 1;
+      const isDone = done.includes(dayNum);
       const isToday = d.toDateString() === today.toDateString();
       const isFuture = d > today;
-      const isPast = d < today && dayNum < todayDay;
-      const isMissed = isPast && !done.includes(dayNum) && dayNum >= 1;
+      const isPast = d < today && dayNum <= todayDay;
+      const isMissed = isPast && !done.includes(dayNum) && dayNum >= 1 && dayNum <= 43;
       let cls = 'streak-day';
       if (isDone) cls += ' done';
       if (isToday) cls += ' today';
@@ -3071,32 +2837,17 @@ const App = {
     const title = document.getElementById('ns-title');
     const action = document.getElementById('ns-action');
     const detail = document.getElementById('ns-detail');
-
     if (done >= 43) {
       title.textContent = '🏆 You completed all 43 days!';
       action.textContent = 'You are ready. Trust the process.';
       detail.textContent = '';
       return;
     }
-
-    const phase = DateEngine.getPhase(nextDay);
     const dayData = DAY_DATA.find(d => d.n === nextDay);
-
     if (dayData) {
       title.textContent = dayData.title;
-      if (nextDay === 43) {
-        action.textContent = 'Open ANY recent Maths Paper I. Attempt 5 questions blind.';
-        detail.textContent = 'No notes. No fear. This is your baseline. Score everything and build your Gap Map.';
-      } else if (phase === 1) {
-        action.textContent = 'Open the Day Plan tab. Find your MVD.';
-        detail.textContent = dayData.sub;
-      } else if (phase === 2) {
-        action.textContent = 'Re-attempt flagged errors. Speed drills.';
-        detail.textContent = dayData.sub;
-      } else {
-        action.textContent = 'Full 3-hour paper under exam conditions.';
-        detail.textContent = dayData.sub;
-      }
+      action.textContent = 'Open the Day Plan tab. Find your MVD.';
+      detail.textContent = dayData.sub;
     } else {
       title.textContent = `🎯 Day ${nextDay}`;
       action.textContent = 'Check the Day Plan tab.';
@@ -3104,20 +2855,64 @@ const App = {
     }
   },
 
+  /* ===== JOURNAL ===== */
+  renderJournal() {
+    const sidebar = document.getElementById('journal-sidebar');
+    const today = DateEngine.getTodayDayNumber();
+    let html = '';
+    for (let d = 43; d >= 1; d--) {
+      if (d > today) continue;
+      const isToday = d === today;
+      const hasEntry = (Storage.get('journal')[d] || '').trim().length > 0;
+      html += `<button class="journal-day-btn${isToday ? ' today' : ''}" data-jday="${d}">Day ${d} ${isToday ? '📍' : hasEntry ? '📝' : ''}</button>`;
+    }
+    sidebar.innerHTML = html;
+    sidebar.querySelectorAll('.journal-day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sidebar.querySelectorAll('.journal-day-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.loadJournalEntry(parseInt(btn.dataset.jday));
+      });
+    });
+    this.loadJournalEntry(today);
+  },
+  loadJournalEntry(dayNum) {
+    const journal = Storage.get('journal');
+    const textarea = document.getElementById('journal-textarea');
+    const label = document.getElementById('journal-day-label');
+    const saved = document.getElementById('journal-saved');
+    label.textContent = `Day ${dayNum}`;
+    textarea.value = journal[dayNum] || '';
+    textarea.dataset.currentDay = dayNum;
+    saved.textContent = '';
+    document.querySelectorAll('.journal-day-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.jday) === dayNum);
+    });
+  },
+  saveJournalEntry() {
+    const textarea = document.getElementById('journal-textarea');
+    const dayNum = parseInt(textarea.dataset.currentDay);
+    if (isNaN(dayNum)) return;
+    const journal = Storage.get('journal');
+    journal[dayNum] = textarea.value;
+    Storage.set('journal', journal);
+    Storage.save();
+    document.getElementById('journal-saved').textContent = '✓ Saved ' + new Date().toLocaleTimeString();
+    const btn = document.querySelector(`[data-jday="${dayNum}"]`);
+    if (btn && textarea.value.trim()) btn.textContent = btn.textContent.replace('📍', '📝').replace('📝', '📝');
+  },
+
   /* ===== UI UPDATE ===== */
   updateUI() {
     const total = 43;
     const done = Storage.get('done').length;
     const todayDay = DateEngine.getTodayDayNumber();
-    const left = Math.max(0, todayDay);
+    const daysUntilExam = DateEngine.getDaysUntilExam();
     const phase = DateEngine.getPhase(todayDay);
-
-    document.getElementById('t-days').textContent = left;
+    document.getElementById('t-days').textContent = daysUntilExam;
     document.getElementById('t-done').textContent = done;
     document.getElementById('t-streak').textContent = Storage.get('streak') || 0;
     document.getElementById('t-phase').textContent = phase;
-
-    // Score-based progress bars
     const scores = Storage.get('scores');
     const subjPct = { Maths: 0, Physics: 0, Chemistry: 0 };
     let count = { Maths: 0, Physics: 0, Chemistry: 0 };
@@ -3128,15 +2923,11 @@ const App = {
         count[s.sub]++;
       }
     });
-    // If no scores, fall back to day completion percentage
     const dayPct = Math.round((done / total) * 100);
     const mPct = count.Maths ? Math.round(subjPct.Maths) : dayPct;
     const pPct = count.Physics ? Math.round(subjPct.Physics) : dayPct;
     const cPct = count.Chemistry ? Math.round(subjPct.Chemistry) : dayPct;
-    const oPct = count.Maths || count.Physics || count.Chemistry
-      ? Math.round((subjPct.Maths + subjPct.Physics + subjPct.Chemistry) / 3)
-      : dayPct;
-
+    const oPct = count.Maths || count.Physics || count.Chemistry ? Math.round((subjPct.Maths + subjPct.Physics + subjPct.Chemistry) / 3) : dayPct;
     document.getElementById('mp').textContent = mPct + '%';
     document.getElementById('mb').style.width = mPct + '%';
     document.getElementById('pp').textContent = pPct + '%';
@@ -3145,48 +2936,35 @@ const App = {
     document.getElementById('cb').style.width = cPct + '%';
     document.getElementById('op').textContent = oPct + '%';
     document.getElementById('ob').style.width = oPct + '%';
-
     document.getElementById('qs-m').textContent = mPct + '%';
     document.getElementById('qs-p').textContent = pPct + '%';
     document.getElementById('qs-c').textContent = cPct + '%';
     document.getElementById('qs-o').textContent = oPct + '%';
-
-    // Phase progress rings
-    this.updatePhaseRings(done, todayDay);
-
-    // Summary
-    document.getElementById('sum-days').textContent = done;
+    this.updatePhaseRings();
+    this.updateNextStep();
+    this.renderStreakCal();
+    this.updateFocusStats();
     const chkCount = Object.keys(Storage.get('chk')).filter(k => Storage.get('chk')[k]).length;
     document.getElementById('sum-tasks').textContent = chkCount;
     const customCount = Object.values(Storage.get('customTasks')).reduce((a, t) => a + (t ? t.length : 0), 0);
     document.getElementById('sum-custom').textContent = customCount;
     document.getElementById('sum-errors').textContent = Storage.get('errs').length;
     document.getElementById('sum-scores').textContent = Storage.get('scores').length;
-    document.getElementById('sum-rumaiz').textContent = RUMAIZ_CLASSES.filter(r => Storage.get('rum')[r.id]).length;
+    document.getElementById('sum-journal').textContent = Object.values(Storage.get('journal')).filter(e => e && e.trim()).length;
     document.getElementById('sum-streak').textContent = Storage.get('streak') || 0;
-
-    this.updateNextStep();
-    this.renderStreakCal();
-    this.updateFocusStats();
-
-    // Check if fell off (more than 1 day since last streak date)
+    document.getElementById('sum-days').textContent = done;
     const lastDate = Storage.get('lastStreakDate');
-    if (lastDate) {
+    const streak = Storage.get('streak') || 0;
+    const fellOff = document.getElementById('fell-off');
+    if (lastDate && streak > 0) {
       const last = new Date(lastDate);
       const diff = Math.floor((new Date() - last) / (1000 * 60 * 60 * 24));
-      const fellOff = document.getElementById('fell-off');
-      if (diff > 1 && Storage.get('streak') > 0) {
-        fellOff.classList.add('show');
-      } else {
-        fellOff.classList.remove('show');
-      }
-    }
+      if (diff > 1) fellOff.classList.add('show');
+      else fellOff.classList.remove('show');
+    } else fellOff.classList.remove('show');
   },
 
-  updatePhaseRings(done, todayDay) {
-    // Phase 1: days 43-24 (20 days)
-    // Phase 2: days 23-9 (15 days)
-    // Phase 3: days 8-1 (8 days)
+  updatePhaseRings() {
     const phases = [
       { num: 1, start: 24, end: 43, days: 20 },
       { num: 2, start: 9, end: 23, days: 15 },
@@ -3199,40 +2977,27 @@ const App = {
       const ring = document.getElementById(`ring-${p.num}`);
       const pctEl = document.getElementById(`ring-${p.num}-pct`);
       if (ring) {
-        const circumference = 2 * Math.PI * 42; // = 263.9
+        const circumference = 2 * Math.PI * 42;
         ring.style.strokeDashoffset = circumference * (1 - pct / 100);
       }
       if (pctEl) pctEl.textContent = pct + '%';
     });
   },
 
-  /* ===== RESTORE STATE ===== */
   restoreState() {
-    // Restore ritual checkboxes
     const rit = Storage.get('rit');
     ['rit-1', 'rit-2', 'rit-3', 'rit-4'].forEach((id, i) => {
       const el = document.getElementById(id);
       if (el) el.checked = !!rit['r' + (i + 1)];
     });
-    // Restore settings inputs
     const settings = Storage.get('settings');
     const examInput = document.getElementById('exam-date-input');
-    if (examInput && settings.examDate) {
-      examInput.value = settings.examDate.slice(0, 16);
-    }
+    if (examInput && settings.examDate) examInput.value = settings.examDate.slice(0, 16);
     const startInput = document.getElementById('start-date-input');
-    if (startInput && settings.startDate) {
-      startInput.value = settings.startDate.slice(0, 16);
-    }
+    if (startInput && settings.startDate) startInput.value = settings.startDate.slice(0, 16);
   },
 
-  /* ===== UTILITIES ===== */
-  escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  },
-
+  escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; },
   showToast(msg, type = 'success') {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -3241,7 +3006,6 @@ const App = {
     this._toastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
   },
 
-  /* ===== EXPORT / IMPORT ===== */
   exportData() {
     const data = Storage.export();
     const blob = new Blob([data], { type: 'application/json' });
@@ -3253,7 +3017,6 @@ const App = {
     URL.revokeObjectURL(url);
     this.showToast('Data exported! 📥', 'success');
   },
-
   importData(file) {
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -3261,25 +3024,19 @@ const App = {
         await Storage.import(e.target.result);
         this.renderDayPlan();
         this.renderErrors();
-        this.renderRumaiz();
         this.renderScores();
-        this.renderTimeline();
         this.restoreState();
         this.updateUI();
         this.showToast('Data imported! 📤', 'success');
-      } catch(err) {
-        this.showToast('Invalid file! ❌', 'error');
-      }
+      } catch(err) { this.showToast('Invalid file! ❌', 'error'); }
     };
     reader.readAsText(file);
   },
-
   async resetAll() {
     if (!confirm('Reset ALL data? This cannot be undone!')) return;
     await Storage.reset();
     location.reload();
   },
-
   resetDay() {
     document.getElementById('fell-off').classList.remove('show');
     Storage.set('streak', 0);
@@ -3288,25 +3045,17 @@ const App = {
     this.updateUI();
     this.showToast('Reset complete. No guilt. Do the MVD. 💪', 'success');
   },
-
-  /* ===== DAY SEARCH ===== */
   searchDays(query) {
     query = query.toLowerCase().trim();
     const cards = document.querySelectorAll('.day-card');
-    if (!query) {
-      cards.forEach(c => c.classList.remove('hidden'));
-      return;
-    }
+    if (!query) { cards.forEach(c => c.classList.remove('hidden')); return; }
     cards.forEach(c => {
       const dayNum = c.dataset.day;
       const searchText = c.dataset.search;
-      const match = dayNum === query || searchText.includes(query) ||
-        (query.match(/^\d+$/) && parseInt(query) === parseInt(dayNum));
+      const match = dayNum === query || searchText.includes(query) || (query.match(/^\d+$/) && parseInt(query) === parseInt(dayNum));
       c.classList.toggle('hidden', !match);
     });
   },
-
-  /* ===== PRINT VIEW ===== */
   showPrintView() {
     const today = DateEngine.getTodayDayNumber();
     const dayData = DAY_DATA.find(d => d.n === today);
@@ -3314,141 +3063,73 @@ const App = {
     const printContent = document.getElementById('print-content');
     let html = `<h1>Day ${dayData.n} — ${dayData.title.replace(/^.*DAY \d+ — /, '')}</h1>`;
     html += `<p style="color:#666">${DateEngine.formatDate(new Date())}</p>`;
-    html += `<h2>✅ Minimum Viable Day</h2>`;
-    html += `<ul>`;
-    dayData.mvd.forEach(m => {
-      html += `<li>${m.tag ? `[${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${m.text}</li>`;
-    });
+    html += `<h2>✅ Minimum Viable Day</h2><ul>`;
+    dayData.mvd.forEach(m => { html += `<li>${m.tag ? `[${m.tag === 'tm' ? 'MATHS' : m.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${m.text}</li>`; });
     html += `</ul>`;
     dayData.blocks.forEach(b => {
       html += `<h2>${b.title}</h2><ul>`;
-      b.items.forEach(item => {
-        html += `<li>${item.tag ? `[${item.tag === 'tm' ? 'MATHS' : item.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${item.text}</li>`;
-      });
+      b.items.forEach(item => { html += `<li>${item.tag ? `[${item.tag === 'tm' ? 'MATHS' : item.tag === 'tp' ? 'PHYSICS' : 'CHEM'}] ` : ''}${item.text}</li>`; });
       html += `</ul>`;
     });
+    const tasks = Storage.get('customTasks')[today] || [];
+    if (tasks.length) { html += `<h2>📝 Custom Tasks</h2><ul>`; tasks.forEach(t => { html += `<li>${t.done ? '✓ ' : ''}${t.text}</li>`; }); html += `</ul>`; }
     printContent.innerHTML = html;
     window.print();
   },
 
-  /* ===== EVENT BINDING ===== */
   bindEvents() {
-    // Tab navigation (desktop + mobile)
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
-    });
-    // Tab goto buttons (in cards)
-    document.querySelectorAll('[data-tab-goto]').forEach(el => {
-      el.addEventListener('click', () => this.switchTab(el.dataset.tabGoto));
-    });
-    // Quick focus button
-    const qf = document.getElementById('quick-focus');
-    if (qf) qf.addEventListener('click', () => {
-      this.switchTab('timer');
-      setTimeout(() => this.startTimer(), 300);
-    });
-    // Ritual checkboxes
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => this.switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-tab-goto]').forEach(el => el.addEventListener('click', () => this.switchTab(el.dataset.tabGoto)));
+    document.getElementById('quick-focus')?.addEventListener('click', () => { this.switchTab('timer'); setTimeout(() => this.startTimer(), 300); });
     ['rit-1', 'rit-2', 'rit-3', 'rit-4'].forEach((id, i) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('change', () => {
-        const rit = Storage.get('rit');
-        rit['r' + (i + 1)] = el.checked;
-        Storage.set('rit', rit);
-        Storage.save();
-      });
+      if (el) el.addEventListener('change', () => { const rit = Storage.get('rit'); rit['r' + (i + 1)] = el.checked; Storage.set('rit', rit); Storage.save(); });
     });
-    // Reset day (fell off)
-    const rdb = document.getElementById('reset-day-btn');
-    if (rdb) rdb.addEventListener('click', () => this.resetDay());
-    // Timer controls
+    document.getElementById('reset-day-btn')?.addEventListener('click', () => this.resetDay());
     document.getElementById('timer-start').addEventListener('click', () => this.startTimer());
     document.getElementById('timer-pause').addEventListener('click', () => this.pauseTimer());
     document.getElementById('timer-reset').addEventListener('click', () => this.resetTimer());
-    document.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => this.setTimer(parseInt(btn.dataset.preset)));
-    });
-    // Error log
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => this.setTimer(parseInt(btn.dataset.preset))));
     document.getElementById('er-add').addEventListener('click', () => this.addError());
-    document.querySelectorAll('.err-filter').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.errFilter = btn.dataset.filter;
-        document.querySelectorAll('.err-filter').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.renderErrors();
-      });
-    });
-    // Rumaiz, Scores
+    document.querySelectorAll('.err-filter').forEach(btn => btn.addEventListener('click', () => {
+      this.errFilter = btn.dataset.filter;
+      document.querySelectorAll('.err-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      this.renderErrors();
+    }));
     document.getElementById('sc-add').addEventListener('click', () => this.addScore());
-    // Today custom task add
-    document.getElementById('today-ct-add').addEventListener('click', () => {
-      const input = document.getElementById('today-ct-input');
-      const text = input.value.trim();
-      if (!text) return;
-      const today = DateEngine.getTodayDayNumber();
-      const tasks = Storage.get('customTasks');
-      if (!tasks[today]) tasks[today] = [];
-      tasks[today].push({ text, done: false });
-      Storage.set('customTasks', tasks);
-      Storage.save();
-      input.value = '';
-      this.renderTodayCustomTasks();
-      this.refreshDayCard(today);
-      this.updateUI();
-      this.showToast('Custom task added!', 'success');
-    });
-    document.getElementById('today-ct-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('today-ct-add').click();
-    });
-    // Day search
+    const journalTextarea = document.getElementById('journal-textarea');
+    if (journalTextarea) {
+      let saveTimeout;
+      journalTextarea.addEventListener('input', () => { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => this.saveJournalEntry(), 800); });
+    }
     document.getElementById('day-search-input').addEventListener('input', (e) => this.searchDays(e.target.value));
-    document.getElementById('scroll-today-btn').addEventListener('click', () => {
-      const today = DateEngine.getTodayDayNumber();
-      this.expandDay(today, true);
-    });
-    document.getElementById('expand-all-btn').addEventListener('click', () => {
-      document.querySelectorAll('.day-card').forEach(c => c.classList.add('open'));
-    });
-    document.getElementById('collapse-all-btn').addEventListener('click', () => {
-      document.querySelectorAll('.day-card').forEach(c => c.classList.remove('open'));
-    });
-    // Float scroll button
-    document.getElementById('float-scroll-today').addEventListener('click', () => {
-      const today = DateEngine.getTodayDayNumber();
-      this.expandDay(today, true);
-    });
-    // Celebration close
-    document.getElementById('celeb-close').addEventListener('click', () => {
-      document.getElementById('celebration').classList.remove('show');
-    });
-    // Export / Import / Reset
+    document.getElementById('scroll-today-btn').addEventListener('click', () => this.expandDay(DateEngine.getTodayDayNumber(), true));
+    document.getElementById('expand-all-btn').addEventListener('click', () => document.querySelectorAll('.day-card').forEach(c => c.classList.add('open')));
+    document.getElementById('collapse-all-btn').addEventListener('click', () => document.querySelectorAll('.day-card').forEach(c => c.classList.remove('open')));
+    document.getElementById('float-scroll-today').addEventListener('click', () => this.expandDay(DateEngine.getTodayDayNumber(), true));
+    document.getElementById('celeb-close').addEventListener('click', () => document.getElementById('celebration').classList.remove('show'));
     document.getElementById('export-btn').addEventListener('click', () => this.exportData());
-    document.getElementById('import-btn').addEventListener('click', () => {
-      document.getElementById('import-file').click();
-    });
-    document.getElementById('import-file').addEventListener('change', (e) => {
-      if (e.target.files[0]) this.importData(e.target.files[0]);
-      e.target.value = '';
-    });
+    document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+    document.getElementById('import-file').addEventListener('change', (e) => { if (e.target.files[0]) this.importData(e.target.files[0]); e.target.value = ''; });
     document.getElementById('reset-all-btn').addEventListener('click', () => this.resetAll());
-    // Settings
     document.getElementById('exam-date-input').addEventListener('change', (e) => {
       const settings = Storage.get('settings');
       settings.examDate = e.target.value + ':00';
       Storage.set('settings', settings);
       Storage.save();
-      this.renderTimeline();
+      this._lastKnownDay = DateEngine.getTodayDayNumber();
+      this.renderDayPlan();
       this.updateUI();
-      this.showToast('Exam date updated!', 'success');
+      this.showToast('Exam date updated! Day numbers recalculated.', 'success');
     });
     document.getElementById('start-date-input').addEventListener('change', (e) => {
       const settings = Storage.get('settings');
       settings.startDate = e.target.value + ':00';
       Storage.set('settings', settings);
       Storage.save();
-      this.renderDayPlan();
-      this.renderTimeline();
       this.updateUI();
-      this.showToast('Start date updated!', 'success');
+      this.showToast('Start date updated (used for streak calendar only).', 'success');
     });
     document.getElementById('reset-start-btn').addEventListener('click', async () => {
       const settings = Storage.get('settings');
@@ -3456,49 +3137,47 @@ const App = {
       Storage.set('settings', settings);
       await Storage.save();
       document.getElementById('start-date-input').value = settings.startDate.slice(0, 16);
-      this.renderDayPlan();
-      this.renderTimeline();
       this.updateUI();
-      this.showToast('Start date reset to now!', 'success');
+      this.showToast('Start date reset to today!', 'success');
     });
-    // Print button
-    const printBtn = document.getElementById('print-today-btn');
-    if (printBtn) printBtn.addEventListener('click', () => this.showPrintView());
+    document.getElementById('print-today-btn')?.addEventListener('click', () => this.showPrintView());
+    // Auth buttons
+    document.getElementById('login-btn').addEventListener('click', () => this.login());
+    document.getElementById('signup-btn').addEventListener('click', () => this.signup());
+    document.getElementById('show-signup').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('signup-form').style.display = 'flex';
+    });
+    document.getElementById('show-login').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('signup-form').style.display = 'none';
+      document.getElementById('login-form').style.display = 'flex';
+    });
+    document.getElementById('signout-btn').addEventListener('click', () => this.signOut());
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key >= '1' && e.key <= '9') {
-        const tabs = ['dash', 'plan', 'today', 'timer', 'errors', 'rumaiz', 'scores', 'week', 'tools'];
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key >= '1' && e.key <= '8') {
+        const tabs = ['dash', 'plan', 'journal', 'timer', 'errors', 'scores', 'week', 'tools'];
         const idx = parseInt(e.key) - 1;
         if (tabs[idx]) this.switchTab(tabs[idx]);
       }
-      if (e.key === ' ') {
-        e.preventDefault();
-        if (this.timerRunning) this.pauseTimer();
-        else this.startTimer();
-      }
+      if (e.key === ' ') { e.preventDefault(); if (this.timerRunning) this.pauseTimer(); else this.startTimer(); }
       if (e.key === 'r' || e.key === 'R') this.resetTimer();
-      if (e.key === 't' || e.key === 'T') {
-        const today = DateEngine.getTodayDayNumber();
-        this.expandDay(today, true);
-      }
+      if (e.key === 't' || e.key === 'T') this.expandDay(DateEngine.getTodayDayNumber(), true);
     });
-    // Show float scroll button when on plan tab
-    const observer = new MutationObserver(() => {
-      const planActive = document.getElementById('panel-plan').classList.contains('active');
-      document.getElementById('float-scroll-today').classList.toggle('show', planActive);
-    });
-    observer.observe(document.getElementById('panel-plan'), { attributes: true, attributeFilter: ['class'] });
+    const planPanel = document.getElementById('panel-plan');
+    if (planPanel) {
+      const observer = new MutationObserver(() => {
+        document.getElementById('float-scroll-today').classList.toggle('show', planPanel.classList.contains('active'));
+      });
+      observer.observe(planPanel, { attributes: true, attributeFilter: ['class'] });
+    }
   }
 };
 
-/* ============================================================
-   BOOT
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
-  App.init();
-});
+document.addEventListener('DOMContentLoaded', () => App.init());
 </script>
-
 </body>
 </html>
